@@ -17,6 +17,26 @@ except ModuleNotFoundError:
 
 
 SLICE = "test"
+DEFAULT_METRICS = ",".join(
+    [
+        "ap",
+        "auroc",
+        "accuracy",
+        "balanced_accuracy",
+        "brier_score",
+        "gan_ap",
+        "gan_accuracy",
+        "gan_brier_score",
+        "dm_ap",
+        "dm_accuracy",
+        "dm_brier_score",
+        "ap_gap_vs_univfd",
+        "gan_ap_gap_vs_univfd",
+        "dm_ap_gap_vs_univfd",
+        "accuracy_gap_vs_univfd",
+        "brier_score_gap_vs_univfd",
+    ]
+)
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -66,6 +86,20 @@ def fallback_accuracy_score(y_true: list[int], y_pred: list[int]) -> float:
     return sum(int(a == b) for a, b in zip(y_true, y_pred)) / max(1, len(y_true))
 
 
+def balanced_accuracy_score(y_true: list[int], y_pred: list[int]) -> float:
+    recalls = []
+    for label in (0, 1):
+        total = sum(int(actual == label) for actual in y_true)
+        if total:
+            correct = sum(int(actual == pred == label) for actual, pred in zip(y_true, y_pred))
+            recalls.append(correct / total)
+    return sum(recalls) / max(1, len(recalls))
+
+
+def brier_score(y_true: list[int], y_prob: list[float]) -> float:
+    return sum((prob - label) ** 2 for label, prob in zip(y_true, y_prob)) / max(1, len(y_true))
+
+
 def fallback_average_precision_score(y_true: list[int], y_prob: list[float]) -> float:
     positives = sum(y_true)
     if positives == 0:
@@ -113,6 +147,8 @@ def binary_metrics(y_true: list[int], y_prob: list[float]) -> dict[str, float]:
         return {
             "ap": 0.0,
             "accuracy": 0.0,
+            "balanced_accuracy": 0.0,
+            "brier_score": 100.0,
             "n_samples": 0.0,
             "auroc": 50.0,
         }
@@ -129,6 +165,8 @@ def binary_metrics(y_true: list[int], y_prob: list[float]) -> dict[str, float]:
     return {
         "ap": ap,
         "accuracy": 100.0 * acc_func(y_true, y_pred),
+        "balanced_accuracy": 100.0 * balanced_accuracy_score(y_true, y_pred),
+        "brier_score": 100.0 * brier_score(y_true, y_prob),
         "n_samples": float(len(y_true)),
         "auroc": auroc,
     }
@@ -142,12 +180,14 @@ def source_metrics(path: Path, seed: str) -> dict[str, float]:
         idxs = [i for i, value in enumerate(sources) if value.strip().lower() == source]
         subset = binary_metrics([y_true[i] for i in idxs], [y_prob[i] for i in idxs])
         safe_source = source.replace("-", "_").replace(" ", "_")
-        out[f"{safe_source}_ap"] = subset["ap"]
-        out[f"{safe_source}_accuracy"] = subset["accuracy"]
+        for metric in ("ap", "accuracy", "balanced_accuracy", "brier_score", "auroc"):
+            out[f"{safe_source}_{metric}"] = subset[metric]
         if "gan" in source:
-            out["gan_ap"] = subset["ap"]
+            for metric in ("ap", "accuracy", "balanced_accuracy", "brier_score", "auroc"):
+                out[f"gan_{metric}"] = subset[metric]
         if source in {"dm", "diffusion", "twin_dm", "twinsynths_dm"} or "diffusion" in source:
-            out["dm_ap"] = subset["ap"]
+            for metric in ("ap", "accuracy", "balanced_accuracy", "brier_score", "auroc"):
+                out[f"dm_{metric}"] = subset[metric]
     return out
 
 
@@ -209,7 +249,18 @@ def add_gap_metrics(all_metrics: dict[str, dict[str, float]], baseline_name: str
     if not baseline:
         return
     for method_name, values in all_metrics.items():
-        for metric in ("ap", "gan_ap", "dm_ap"):
+        for metric in (
+            "ap",
+            "gan_ap",
+            "dm_ap",
+            "accuracy",
+            "balanced_accuracy",
+            "brier_score",
+            "gan_accuracy",
+            "dm_accuracy",
+            "gan_brier_score",
+            "dm_brier_score",
+        ):
             if metric in values and metric in baseline:
                 gap_name = f"{metric}_gap_vs_univfd"
                 values[gap_name] = 0.0 if method_name == baseline_name else values[metric] - baseline[metric]
@@ -221,7 +272,7 @@ def main() -> None:
     parser.add_argument("--pred-dir", type=Path, default=Path("outputs/sfld_twinsynths"))
     parser.add_argument("--prediction", action="append", default=[])
     parser.add_argument("--baseline-name", default="")
-    parser.add_argument("--metrics", default="ap,gan_ap,dm_ap,ap_gap_vs_univfd,gan_ap_gap_vs_univfd,dm_ap_gap_vs_univfd")
+    parser.add_argument("--metrics", default=DEFAULT_METRICS)
     parser.add_argument("--split-seed", default="250217105")
     parser.add_argument("--train-scores", type=Path, default=Path("scoring/scores_train.json"))
     parser.add_argument("--out", type=Path, default=Path("scoring/scores_test.json"))

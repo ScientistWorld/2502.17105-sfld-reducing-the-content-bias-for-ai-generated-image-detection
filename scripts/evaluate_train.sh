@@ -8,7 +8,7 @@ cd /home/user
 EXPERIMENT=${EXPERIMENT:-twinsynths}
 PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths}
 OUT=${OUT:-scoring/scores_train.json}
-METRICS=${METRICS:-ap,gan_ap,dm_ap,ap_gap_vs_univfd,gan_ap_gap_vs_univfd,dm_ap_gap_vs_univfd}
+METRICS=${METRICS:-ap,auroc,accuracy,balanced_accuracy,brier_score,gan_ap,gan_accuracy,gan_brier_score,dm_ap,dm_accuracy,dm_brier_score,ap_gap_vs_univfd,gan_ap_gap_vs_univfd,dm_ap_gap_vs_univfd,accuracy_gap_vs_univfd,brier_score_gap_vs_univfd}
 SPLIT_SEED=${SPLIT_SEED:-250217105}
 BASELINE_NAME=${BASELINE_NAME:-}
 

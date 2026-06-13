@@ -5,8 +5,8 @@
       "weight": 0.495,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision for real-versus-generated image ranking across conventional generators."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Thresholded real-versus-generated detection accuracy at probability 0.5."}
       },
       "results": {
         "univfd_224": {"type": "baseline", "ap": 96.29, "accuracy": 85.89},
@@ -19,12 +19,22 @@
       "weight": 0.295,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0},
-        "gan_ap": {"higher_is_better": true, "coefficient": 0.5},
-        "dm_ap": {"higher_is_better": true, "coefficient": 0.5},
-        "ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.5},
-        "gan_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25},
-        "dm_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision over the TwinSynths real-versus-generated prediction rows."},
+        "auroc": {"higher_is_better": true, "coefficient": 0.35, "description": "Rank-based separability across both classes, less sensitive than AP to class prevalence."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Thresholded detection accuracy at probability 0.5."},
+        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Mean of real and generated recall, catching shortcuts that favor one class."},
+        "brier_score": {"higher_is_better": false, "coefficient": -0.25, "description": "Mean squared probability error, penalizing miscalibrated confidence."},
+        "gan_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the GAN subset."},
+        "gan_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded detection accuracy on the GAN subset."},
+        "gan_brier_score": {"higher_is_better": false, "coefficient": -0.15, "description": "Mean squared probability error on the GAN subset."},
+        "dm_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the diffusion-model subset."},
+        "dm_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded detection accuracy on the diffusion-model subset."},
+        "dm_brier_score": {"higher_is_better": false, "coefficient": -0.15, "description": "Mean squared probability error on the diffusion-model subset."},
+        "ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.5, "description": "Average-precision improvement over the frozen global-view UniVFD baseline on the same rows."},
+        "gan_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "GAN-subset average-precision improvement over UniVFD."},
+        "dm_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "Diffusion-subset average-precision improvement over UniVFD."},
+        "accuracy_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded-accuracy improvement over UniVFD on the same rows."},
+        "brier_score_gap_vs_univfd": {"higher_is_better": false, "coefficient": -0.15, "description": "Brier-score difference from UniVFD, where lower values mean better calibrated probabilities than the baseline."}
       },
       "results": {
         "univfd_224": {"type": "baseline", "ap": 66.24, "gan_ap": 58.09, "dm_ap": 74.38, "ap_gap_vs_univfd": 0.0, "gan_ap_gap_vs_univfd": 0.0, "dm_ap_gap_vs_univfd": 0.0},
@@ -37,11 +47,11 @@
       "weight": 0.2,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0},
-        "sitd_ap": {"higher_is_better": true, "coefficient": 0.25},
-        "san_ap": {"higher_is_better": true, "coefficient": 0.25},
-        "crn_ap": {"higher_is_better": true, "coefficient": 0.25},
-        "imle_ap": {"higher_is_better": true, "coefficient": 0.25}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision across low-level and perceptual generation benchmarks."},
+        "sitd_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the SITD subset."},
+        "san_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the SAN subset."},
+        "crn_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the CRN subset."},
+        "imle_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the IMLE subset."}
       },
       "results": {
         "univfd_224": {"type": "baseline", "ap": 85.48, "sitd_ap": 65.9, "san_ap": 81.2, "crn_ap": 96.4, "imle_ap": 98.4},
@@ -54,10 +64,10 @@
       "weight": 0.01,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
-        "auroc": {"higher_is_better": true, "coefficient": 0.5},
-        "n_samples": {"higher_is_better": true, "coefficient": 0.0}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision on the procedural smoke dataset."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Thresholded smoke-dataset detection accuracy at probability 0.5."},
+        "auroc": {"higher_is_better": true, "coefficient": 0.5, "description": "ROC AUC on the procedural smoke dataset."},
+        "n_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of smoke-dataset prediction rows scored, reported only for coverage."}
       },
       "results": {
         "univfd_224": {"type": "baseline", "ap": 50.0, "accuracy": 50.0, "auroc": 50.0, "n_samples": 128},
