@@ -16,6 +16,14 @@ N_VIEWS=${N_VIEWS:-3}
 MAX_TRAIN_SAMPLES=${MAX_TRAIN_SAMPLES:-}
 MAX_EVAL_SAMPLES=${MAX_EVAL_SAMPLES:-}
 
+if [ "$TRAIN_MANIFEST" = "data/smoke/train.csv" ] || \
+   [ "$VAL_MANIFEST" = "data/smoke/val.csv" ] || \
+   [ "$TEST_MANIFEST" = "data/smoke/test.csv" ]; then
+  if [ ! -f data/smoke/train.csv ] || [ ! -f data/smoke/val.csv ] || [ ! -f data/smoke/test.csv ]; then
+    python data/make_smoke_dataset.py
+  fi
+fi
+
 mkdir -p "$OUT_DIR" "$PRED_DIR"
 
 extra_train=()
