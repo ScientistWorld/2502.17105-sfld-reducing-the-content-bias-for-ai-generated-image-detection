@@ -16,4 +16,13 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+uv pip install --system \
+  transformers==4.52.4 \
+  pillow \
+  scikit-learn \
+  tqdm \
+  huggingface_hub[cli] \
+  gdown

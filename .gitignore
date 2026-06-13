@@ -29,6 +29,7 @@ checkpoints/
 # scratch by scripts/download.sh. Everything else under data/ IS tracked.
 data/downloads/
 !data/downloads/.gitkeep
+data/smoke/
 
 # Container artifacts (multi-GB)
 environment/container.sif
@@ -84,6 +85,7 @@ shared/
 .envrc
 .claude/
 .codex/
+.git-shims/
 
 # Agent-generated scaffolding files
 codex/

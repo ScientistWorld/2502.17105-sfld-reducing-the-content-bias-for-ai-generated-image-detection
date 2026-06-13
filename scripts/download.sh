@@ -1,30 +1,32 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
+# Download all data and model assets required by this reproduction.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# Estimated minimum download size: ~1.7 GB for CLIP ViT-L/14.
+# Optional full benchmark downloads are larger: TwinSynths and ForenSynths
+# can require many tens of GB depending on selected subsets.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd /home/user
+mkdir -p data/downloads
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+if [ ! -e data/downloads/clip-vit-large-patch14 ]; then
+  huggingface-cli download openai/clip-vit-large-patch14 \
+    --local-dir data/downloads/clip-vit-large-patch14
+fi
+
+if [ ! -e data/downloads/TwinSynths ]; then
+  huggingface-cli download koooooooook/TwinSynths \
+    --repo-type dataset \
+    --local-dir data/downloads/TwinSynths
+fi
+
+if [ ! -e data/downloads/CNNDetection ]; then
+  git clone https://github.com/peterwang512/CNNDetection.git data/downloads/CNNDetection
+fi
+
+cat <<'MSG'
+ForenSynths train/test archives are distributed by the CNNDetection project.
+After cloning, run the dataset scripts under data/downloads/CNNDetection/dataset/
+on an internet-connected node if the full benchmark is required.
+MSG

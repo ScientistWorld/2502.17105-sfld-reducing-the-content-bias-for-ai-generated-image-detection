@@ -2,36 +2,39 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Implemented SFLD with frozen CLIP ViT-L/14, PatchShuffle at `224`, `56`, and
+  `28`, independent binary linear heads, multi-view shuffled inference, and
+  logit averaging.
+- Implemented a UnivFD-style `224`-only baseline derived from the unshuffled
+  SFLD head.
+- Added method-agnostic evaluation that reads prediction CSVs and writes
+  `scoring/scores.json`.
+- Added a procedural smoke dataset generator for verifying the pipeline on a
+  compute node.
+- Added `scoring/reference.json` with paper-reported conventional, TwinSynths,
+  and low-level/perceptual metrics.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No compute job has completed yet. The next job will test whether the paper's
+actual SFLD computation runs end to end.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the SFLD smoke job and fix any container/runtime issues.
+- Download and manifest ForenSynths/TwinSynths subsets.
+- Train on ForenSynths ProGAN and evaluate at least one unseen generator plus a
+  content-bias/constraint setting before claiming `core_claim`.
+- Expand to more benchmark subsets if budget remains.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The root `README.md` is a pre-existing modified device file; I did not touch
+  or revert it. Git operations must avoid hashing it.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The submitted smoke job uses procedural real/fake images only to validate the
+  implementation and environment. The paper used ForenSynths ProGAN training
+  images and real benchmark datasets. This smoke job cannot support a milestone
+  above `method_runs`.

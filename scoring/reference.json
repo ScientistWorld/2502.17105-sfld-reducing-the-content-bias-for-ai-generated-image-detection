@@ -1,0 +1,65 @@
+{
+  "experiments": {
+    "conventional_benchmark": {
+      "description": "Conventional generated-image detection benchmark: train on ForenSynths ProGAN and test across GAN, diffusion, and deepfake sources. Paper reports average over 16 generators in Tables 1 and 2.",
+      "weight": 0.495,
+      "primary_metric": "ap",
+      "metrics": {
+        "ap": {"higher_is_better": true, "coefficient": 1.0},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "univfd_224": {"type": "baseline", "ap": 96.29, "accuracy": 85.89},
+        "npr": {"type": "baseline", "ap": 94.94, "accuracy": 91.38},
+        "sfld_224_56_28": {"type": "proposed", "ap": 98.43, "accuracy": 93.30}
+      }
+    },
+    "twinsynths": {
+      "description": "TwinSynths benchmark average AP over GAN and diffusion paired synthetic subsets from Table 3.",
+      "weight": 0.295,
+      "primary_metric": "ap",
+      "metrics": {
+        "ap": {"higher_is_better": true, "coefficient": 1.0},
+        "gan_ap": {"higher_is_better": true, "coefficient": 0.5},
+        "dm_ap": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "univfd_224": {"type": "baseline", "ap": 66.24, "gan_ap": 58.09, "dm_ap": 74.38},
+        "npr": {"type": "baseline", "ap": 56.98, "gan_ap": 78.19, "dm_ap": 35.76},
+        "sfld_224_56_28": {"type": "proposed", "ap": 72.94, "gan_ap": 73.82, "dm_ap": 72.05}
+      }
+    },
+    "low_level_perceptual": {
+      "description": "Low-level vision and perceptual benchmark average AP over SITD, SAN, CRN, and IMLE from Table 4.",
+      "weight": 0.2,
+      "primary_metric": "ap",
+      "metrics": {
+        "ap": {"higher_is_better": true, "coefficient": 1.0},
+        "sitd_ap": {"higher_is_better": true, "coefficient": 0.25},
+        "san_ap": {"higher_is_better": true, "coefficient": 0.25},
+        "crn_ap": {"higher_is_better": true, "coefficient": 0.25},
+        "imle_ap": {"higher_is_better": true, "coefficient": 0.25}
+      },
+      "results": {
+        "univfd_224": {"type": "baseline", "ap": 85.48, "sitd_ap": 65.9, "san_ap": 81.2, "crn_ap": 96.4, "imle_ap": 98.4},
+        "npr": {"type": "baseline", "ap": 53.80, "sitd_ap": 55.2, "san_ap": 60.0, "crn_ap": 50.0, "imle_ap": 50.0},
+        "sfld_224_56_28": {"type": "proposed", "ap": 89.23, "sitd_ap": 71.9, "san_ap": 90.5, "crn_ap": 95.8, "imle_ap": 98.7}
+      }
+    },
+    "smoke_generated_detection": {
+      "description": "Small procedural smoke test used only to verify the SFLD pipeline executes. Not a paper-reported result.",
+      "weight": 0.01,
+      "primary_metric": "ap",
+      "metrics": {
+        "ap": {"higher_is_better": true, "coefficient": 1.0},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "auroc": {"higher_is_better": true, "coefficient": 0.5},
+        "n_samples": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "univfd_224": {"type": "baseline", "ap": 50.0, "accuracy": 50.0, "auroc": 50.0, "n_samples": 128},
+        "sfld": {"type": "proposed", "ap": 50.0, "accuracy": 50.0, "auroc": 50.0, "n_samples": 128}
+      }
+    }
+  }
+}

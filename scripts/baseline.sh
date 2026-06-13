@@ -1,20 +1,11 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# Build the UnivFD-style 224-only baseline from SFLD per-head logits.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+PRED_DIR=${PRED_DIR:-outputs/sfld_smoke}
+python baseline/univfd_from_sfld.py \
+  --sfld-predictions "$PRED_DIR/sfld_predictions.csv" \
+  --out-csv "$PRED_DIR/univfd_224_predictions.csv"

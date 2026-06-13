@@ -1,15 +1,18 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+The primary metrics are average precision (AP) and thresholded classification
+accuracy at probability `0.5`, reported in percent. AP measures ranking quality;
+accuracy checks whether a single global decision threshold is useful.
 
-## Metrics
+A complete evaluation should include:
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+- conventional benchmark AP and accuracy across GAN, diffusion, and deepfake
+  sources;
+- TwinSynths AP on GAN and diffusion paired synthetic subsets;
+- low-level/perceptual benchmark AP;
+- constraint metrics that expose fake-side/content-bias behavior, such as real
+  and fake accuracy balance on unseen generators.
 
-## Baselines and Targets
-
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+The reusable evaluator reads prediction CSV files containing `path`, `label`,
+and `prob`, then writes `scoring/scores.json`. It must not import code from
+`method/`.

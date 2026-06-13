@@ -1,20 +1,18 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
+# Compute-node smoke test for the actual SFLD algorithm.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+python data/make_smoke_dataset.py --out data/smoke
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+export EPOCHS=1
+export BATCH_SIZE=8
+export N_VIEWS=2
+export MAX_TRAIN_SAMPLES=64
+export MAX_EVAL_SAMPLES=32
+
+bash scripts/method.sh
+bash scripts/evaluate.sh
+python validate.py --compare
