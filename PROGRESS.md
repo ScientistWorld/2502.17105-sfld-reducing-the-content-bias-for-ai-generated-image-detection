@@ -86,6 +86,12 @@ to default to batch size 16 for the end-to-end train/evaluate path, matching
 the successful training scale more closely than the previous prediction-only
 batch default.
 
+Final packaging audit on 2026-06-13 fixed the standalone evaluator defaults:
+`scripts/evaluate.sh` now scores the documented full TwinSynths target from
+`outputs/sfld_twinsynths_full` rather than the smoke artifacts. A fresh
+`bash scripts/evaluate.sh && python validate.py --compare` passed after the
+change and reproduced the checked-in final scores.
+
 ## Remaining
 
 - A higher milestone would require the full ForenSynths train set and

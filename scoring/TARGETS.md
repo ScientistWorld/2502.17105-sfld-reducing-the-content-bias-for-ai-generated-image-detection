@@ -7,7 +7,7 @@ benchmark, which separates GAN-generated and diffusion-generated fakes.
 
 - **Metric**: `ap` (higher is better), with `gan_ap` and `dm_ap` reporting the
   source-specific slices.
-- **Run**: `bash scripts/run_twinsynths.sh`.
+- **Run**: `bash scripts/run.sh` or `bash scripts/reproduce.sh`.
 
 ## Constraint: baseline_comparison
 

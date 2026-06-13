@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd /home/user
 
-export PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths}
+export PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths_full}
 export MAX_PER_SOURCE_LABEL=${MAX_PER_SOURCE_LABEL:-0}
 export OUT_DIR=${OUT_DIR:-checkpoints/sfld_forensynths_extended}
 

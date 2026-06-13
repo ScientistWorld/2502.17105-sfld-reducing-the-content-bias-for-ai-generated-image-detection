@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Fixed fresh-clone entry points: run.sh now regenerates TwinSynths predictions before scoring, and method.sh creates ignored smoke data when needed."
+notes: "Final packaging validated: standalone evaluate.sh now defaults to full TwinSynths scores, run.sh/reproduce.sh target the same artifacts, and validate.py --compare passes."
