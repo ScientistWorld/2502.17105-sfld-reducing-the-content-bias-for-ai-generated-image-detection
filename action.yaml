@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Run a bounded smoke test of the actual SFLD pipeline: generate procedural data, train frozen-CLIP PatchShuffle heads for one epoch, write predictions, and evaluate AP/accuracy."
+milestone: method_runs
+notes: "Rerun the SFLD smoke pipeline after fixing balanced sample limiting and finite JSON metrics; expected output is a valid scoring/scores.json for method_runs."
