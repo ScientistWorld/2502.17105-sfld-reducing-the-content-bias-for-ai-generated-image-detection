@@ -170,6 +170,25 @@ and `prob`, then writes `scoring/scores.json`. It must not import code from
 
 </details>
 
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 8 total (7 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-13 22:35] - core_claim_plus
+- Implemented the paper's SFLD algorithm with frozen CLIP ViT-L/14, independent PatchShuffle heads at 224, 56, and 28, multi-view inference, and logit ensembling.
+- Trained on the accessible ForenSynths ProGAN validation split and evaluated on all 32,000 public TwinSynths images.
+- SFLD improved over the global-view UnivFD-style baseline on aggregate AP and on both GAN and diffusion source slices.
+
+### [2026-06-13 23:10] - core_claim_plus
+- Continuation audit found the implementation and evaluation separation intact.
+- Restored the milestone to `core_claim_plus` after validating the existing full TwinSynths scores and fixing the final run script to use the safer reproduced training batch size.
+
+</details>
+
 
 ---
 
