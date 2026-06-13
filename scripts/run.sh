@@ -11,5 +11,6 @@ export OUT_DIR=${OUT_DIR:-checkpoints/sfld_forensynths_extended}
 
 bash scripts/run_twinsynths_extended.sh
 
+bash scripts/evaluate.sh
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh
