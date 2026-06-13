@@ -79,6 +79,13 @@ reference and score JSON files are valid, `eval/` and `data/` do not import
 from `method/`, and evaluation reads prediction artifacts rather than
 regenerating SFLD.
 
+Continuation audit on 2026-06-13 rechecked `method/`, `eval/`, scoring, and the
+final scripts. The SFLD implementation remains a real implementation of the
+paper's computation rather than a surrogate. The audit fixed `scripts/run.sh`
+to default to batch size 16 for the end-to-end train/evaluate path, matching
+the successful training scale more closely than the previous prediction-only
+batch default.
+
 ## Remaining
 
 - A higher milestone would require the full ForenSynths train set and

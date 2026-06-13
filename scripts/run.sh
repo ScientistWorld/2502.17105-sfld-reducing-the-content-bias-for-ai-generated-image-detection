@@ -14,7 +14,7 @@ export TRAIN_MAX_PER_LABEL=${TRAIN_MAX_PER_LABEL:-4000}
 export TEST_MAX_PER_LABEL=${TEST_MAX_PER_LABEL:-256}
 export MAX_TRAIN_SAMPLES=${MAX_TRAIN_SAMPLES:-6000}
 export EPOCHS=${EPOCHS:-3}
-export BATCH_SIZE=${BATCH_SIZE:-32}
+export BATCH_SIZE=${BATCH_SIZE:-16}
 export N_VIEWS=${N_VIEWS:-10}
 
 bash scripts/run_twinsynths_extended.sh

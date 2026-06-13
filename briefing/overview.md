@@ -7,5 +7,7 @@ the resulting linear-head logits.
 
 This workspace implements the SFLD computation, a UnivFD-style 224-only
 baseline, prediction-based evaluation, and reference metrics from the paper.
-The first submitted job is a bounded smoke test of the algorithm on procedural
-images; it is not a core-claim result.
+The reproduced core result trains SFLD heads on the accessible ForenSynths
+ProGAN validation split and evaluates on all 32,000 images from the public
+TwinSynths archive. SFLD improves over the global-view-only baseline on
+aggregate AP and on both GAN and diffusion source slices.

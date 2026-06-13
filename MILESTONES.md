@@ -9,5 +9,9 @@
 - Trained on the accessible ForenSynths ProGAN validation split and evaluated on all 32,000 public TwinSynths images.
 - SFLD improved over the global-view UnivFD-style baseline on aggregate AP and on both GAN and diffusion source slices.
 
+### [2026-06-13 23:10] - core_claim_plus
+- Continuation audit found the implementation and evaluation separation intact.
+- Restored the milestone to `core_claim_plus` after validating the existing full TwinSynths scores and fixing the final run script to use the safer reproduced training batch size.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

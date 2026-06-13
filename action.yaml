@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "SFLD reproduction is packaged and validated. Final scores on full TwinSynths: SFLD 57.12 AP / 54.05 GAN AP / 60.11 DM AP versus UnivFD-style 55.00 / 52.67 / 57.02."
+notes: "Continuation audit restored core_claim_plus. SFLD is packaged and validated; final full-TwinSynths scores are 57.12 AP / 54.05 GAN AP / 60.11 DM AP versus UnivFD-style 55.00 / 52.67 / 57.02."
