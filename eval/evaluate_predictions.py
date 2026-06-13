@@ -40,12 +40,18 @@ def main() -> None:
     parser.add_argument("--experiment", default="smoke_generated_detection")
     parser.add_argument("--sfld", type=Path, required=True)
     parser.add_argument("--univfd", type=Path)
+    parser.add_argument("--sfld-name", default="sfld")
+    parser.add_argument("--univfd-name", default="univfd_224")
+    parser.add_argument("--metrics", default="ap,accuracy,n_samples,auroc")
     parser.add_argument("--out", type=Path, default=Path("scoring/scores.json"))
     args = parser.parse_args()
 
-    results = {"sfld": metrics(args.sfld)}
+    keep = [m.strip() for m in args.metrics.split(",") if m.strip()]
+    sfld_metrics = metrics(args.sfld)
+    results = {args.sfld_name: {k: sfld_metrics[k] for k in keep if k in sfld_metrics}}
     if args.univfd and args.univfd.exists():
-        results["univfd_224"] = metrics(args.univfd)
+        univfd_metrics = metrics(args.univfd)
+        results[args.univfd_name] = {k: univfd_metrics[k] for k in keep if k in univfd_metrics}
     scores = {"experiments": {args.experiment: {"results": results}}}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(scores, indent=2, allow_nan=False)

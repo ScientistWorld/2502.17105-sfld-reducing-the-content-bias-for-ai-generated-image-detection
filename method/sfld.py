@@ -63,6 +63,9 @@ def balanced_prefix(rows: list[dict[str, str]], max_samples: int) -> list[dict[s
     by_label: dict[str, list[dict[str, str]]] = {}
     for row in rows:
         by_label.setdefault(str(row["label"]), []).append(row)
+    rng = random.Random(123)
+    for label_rows in by_label.values():
+        rng.shuffle(label_rows)
     labels = sorted(by_label)
     if len(labels) < 2:
         return rows[:max_samples]

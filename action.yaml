@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: method_runs
-notes: "Rerun the SFLD smoke pipeline after fixing balanced sample limiting and finite JSON metrics; expected output is a valid scoring/scores.json for method_runs."
+notes: "Train SFLD on official ForenSynths ProGAN validation images and evaluate on held-out semantic categories for the conventional benchmark target."

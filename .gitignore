@@ -30,6 +30,7 @@ checkpoints/
 data/downloads/
 !data/downloads/.gitkeep
 data/smoke/
+data/manifests/
 
 # Container artifacts (multi-GB)
 environment/container.sif

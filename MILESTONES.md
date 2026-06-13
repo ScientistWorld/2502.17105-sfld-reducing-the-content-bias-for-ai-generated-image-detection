@@ -14,5 +14,10 @@
 - SFLD trained frozen-CLIP linear heads, wrote `checkpoints/sfld_smoke/sfld_heads.pt`, and produced SFLD plus 224-only predictions.
 - Found that the smoke evaluator had sampled only one class when `MAX_EVAL_SAMPLES` was set, so the next job will regenerate valid balanced scores.
 
+### [2026-06-13 20:35] - method_runs
+- Job `06b03b3a-9b4` completed with exit code 0.
+- Balanced smoke evaluation produced finite AP, accuracy, and AUROC for SFLD and the 224-only baseline.
+- Both detectors were perfect on the procedural smoke task, so the result validates execution but is too easy for `core_claim`.
+
 ## Stop Justification
-- Not stopped. A corrected compute job is being submitted next.
+- Not stopped. A real-data ForenSynths held-out-content job is being submitted next.
