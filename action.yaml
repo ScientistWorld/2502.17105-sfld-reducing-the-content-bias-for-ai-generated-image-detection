@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against existing TwinSynths prediction CSVs; populate scores_train/test."
+notes: "Rerun train/test scoring after canonicalizing SFLD method ID to sfld_224_56_28."

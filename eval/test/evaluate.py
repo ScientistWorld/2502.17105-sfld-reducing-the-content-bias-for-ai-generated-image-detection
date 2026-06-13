@@ -17,6 +17,9 @@ except ModuleNotFoundError:
 
 
 SLICE = "test"
+CANONICAL_METHOD_NAMES = {
+    "sfld": "sfld_224_56_28",
+}
 DEFAULT_METRICS = ",".join(
     [
         "ap",
@@ -194,10 +197,12 @@ def source_metrics(path: Path, seed: str) -> dict[str, float]:
 def derive_method_name(path: Path) -> str:
     name = path.name
     if name.endswith("_predictions.csv"):
-        return name[: -len("_predictions.csv")]
+        derived = name[: -len("_predictions.csv")]
+        return CANONICAL_METHOD_NAMES.get(derived, derived)
     if name.endswith(".csv"):
-        return name[:-4]
-    return path.stem
+        derived = name[:-4]
+        return CANONICAL_METHOD_NAMES.get(derived, derived)
+    return CANONICAL_METHOD_NAMES.get(path.stem, path.stem)
 
 
 def discover_predictions(pred_dir: Path) -> dict[str, Path]:
