@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit restored core_claim. Submitting full TwinSynths evaluation (32,000 images) using the existing SFLD checkpoint to strengthen or extend the core claim beyond the previous 2,048-image subset."
+notes: "Resubmitting corrected full TwinSynths evaluation. Previous job created the 32,000-image manifest but predicted the old capped 2,048-image manifest because run_twinsynths.sh ignored TWINSYNTHS_MANIFEST; that handoff is now fixed."

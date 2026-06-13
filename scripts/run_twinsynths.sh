@@ -8,7 +8,7 @@ cd /home/user
 bash scripts/prepare_twinsynths.sh
 
 CHECKPOINT=${CHECKPOINT:-checkpoints/sfld_forensynths_holdout/sfld_heads.pt}
-TEST_MANIFEST=${TEST_MANIFEST:-data/manifests/twinsynths_eval.csv}
+TEST_MANIFEST=${TEST_MANIFEST:-${TWINSYNTHS_MANIFEST:-data/manifests/twinsynths_eval.csv}}
 PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths}
 BATCH_SIZE=${BATCH_SIZE:-16}
 N_VIEWS=${N_VIEWS:-5}

@@ -52,8 +52,10 @@ AP, and 59.41 DM AP. This is the final reproduced score in
 Follow-up audit on 2026-06-13 found the prior core claim technically sound.
 I fixed the TwinSynths manifest script so `MAX_PER_SOURCE_LABEL=0` means "use
 all available images" rather than falling back to the 512-per-bucket default.
-The next submitted job evaluates the existing trained checkpoint on the full
-32,000-image public TwinSynths archive.
+Job `9fb89565-74d` created the full 32,000-image manifest, but prediction still
+used the old capped `twinsynths_eval.csv` manifest because `run_twinsynths.sh`
+did not inherit `TWINSYNTHS_MANIFEST`. I fixed that handoff and am resubmitting
+the corrected full-archive evaluation.
 
 ## Remaining
 
@@ -77,6 +79,9 @@ The next submitted job evaluates the existing trained checkpoint on the full
   partial downloads.
 - Downloaded the public TwinSynths archive from Hugging Face and verified the
   zip successfully with `unzip -tq`.
+- Job `9fb89565-74d` was successful but did not evaluate the intended full
+  TwinSynths manifest; this was a script variable handoff bug, now fixed in
+  `scripts/run_twinsynths.sh`.
 
 ## Deviations from Paper
 
