@@ -30,11 +30,11 @@
         "dm_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the diffusion-model subset."},
         "dm_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded detection accuracy on the diffusion-model subset."},
         "dm_brier_score": {"higher_is_better": false, "coefficient": -0.15, "description": "Mean squared probability error on the diffusion-model subset."},
-        "ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.5, "description": "Average-precision improvement over the frozen global-view UniVFD baseline on the same rows."},
-        "gan_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "GAN-subset average-precision improvement over UniVFD."},
-        "dm_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "Diffusion-subset average-precision improvement over UniVFD."},
-        "accuracy_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded-accuracy improvement over UniVFD on the same rows."},
-        "brier_score_gap_vs_univfd": {"higher_is_better": false, "coefficient": -0.15, "description": "Brier-score difference from UniVFD, where lower values mean better calibrated probabilities than the baseline."}
+        "ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.5, "description": "Average-precision improvement over the fixed baseline detector on the same rows."},
+        "gan_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "GAN-subset average-precision improvement over the fixed baseline detector."},
+        "dm_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "Diffusion-subset average-precision improvement over the fixed baseline detector."},
+        "accuracy_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded-accuracy improvement over the fixed baseline detector on the same rows."},
+        "brier_score_gap_vs_univfd": {"higher_is_better": false, "coefficient": -0.15, "description": "Brier-score difference from the fixed baseline detector, where lower values mean better calibrated probabilities."}
       },
       "results": {
         "univfd_224": {"type": "baseline", "ap": 66.24, "gan_ap": 58.09, "dm_ap": 74.38, "ap_gap_vs_univfd": 0.0, "gan_ap_gap_vs_univfd": 0.0, "dm_ap_gap_vs_univfd": 0.0},

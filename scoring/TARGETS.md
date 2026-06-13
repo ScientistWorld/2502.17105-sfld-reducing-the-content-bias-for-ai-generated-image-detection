@@ -11,13 +11,12 @@ benchmark, which separates GAN-generated and diffusion-generated fakes.
 
 ## Constraint: baseline_comparison
 
-The detector should improve over the same frozen visual backbone evaluated with
-only the global image view, particularly on the source-specific AP metrics;
-otherwise the result does not establish reduced content bias.
+The detector should improve over the provided fixed-resource baseline on the
+same evaluation rows, particularly on the source-specific AP metrics; otherwise
+the result does not establish reduced reliance on content shortcuts.
 
 - **Metric**: `ap_gap_vs_univfd`, `gan_ap_gap_vs_univfd`, and
-  `dm_ap_gap_vs_univfd`, computed from the same prediction artifacts as
-  `sfld_224_56_28 - univfd_224` (higher gaps are better for the proposed
-  method).
+  `dm_ap_gap_vs_univfd`, computed as the submitted detector's AP minus the
+  fixed baseline AP on the same rows (higher gaps are better).
 - **Run**: produced by the same TwinSynths prediction CSVs and
   `scripts/evaluate.sh`.

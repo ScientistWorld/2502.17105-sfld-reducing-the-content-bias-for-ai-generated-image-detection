@@ -2,45 +2,47 @@
 
 ## Initial Assessment
 
-The workspace already had a valid `core_claim_plus` reproduction: the SFLD
-implementation runs on real data, `scores.json` reports full TwinSynths
-results, and `python validate.py --compare` passed. The claimed milestone was
-justified.
+The workspace started at `core_claim_plus`. The claimed milestone is justified:
+the paper's detector computation is implemented in `method/`, evaluation reads
+prediction artifacts instead of rerunning the method, and the reproduced
+TwinSynths results show an improvement over the fixed baseline on aggregate,
+GAN, and diffusion AP slices.
 
 ## Issues Found
 
-- Minor: `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and
-  `scoring/DIRECTION.md` contained method-specific wording that was too
-  revealing for from-scratch scientist agents.
-- Minor: `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and their
-  Python evaluators defaulted to an older capped TwinSynths prediction
-  directory rather than the final full TwinSynths artifacts.
-- Cosmetic: the repository has pre-existing dirty system artifacts
-  (`README.md`, `manifest.json`, and deleted `trajectory/*`) unrelated to the
-  reproduction. I did not modify or revert them.
+- Minor: `scoring/TARGETS.md` and one metric description in
+  `scoring/reference.json` described the baseline using method-specific
+  implementation details. This was too revealing for method-safe guidance.
+- Minor: generated scheduler artifacts under `jobs/` and old trajectory JSONL
+  files were tracked by git even though `.gitignore` already marks those paths
+  as generated.
+- Cosmetic: root `README.md` and `manifest.json` are pre-existing character
+  device files and remain dirty in the worktree. I did not modify or revert
+  them.
 
 ## Fixes Applied
 
-- Reworded the protected scoring guidance so it describes the problem,
-  constraints, and research direction without naming the paper's architecture or
-  algorithm.
-- Aligned train/test evaluator defaults with `outputs/sfld_twinsynths_full`.
-- Regenerated `scoring/scores_train.json` and `scoring/scores_test.json` from
-  the existing full prediction CSVs.
-- Verified all URLs in `scripts/download.sh` with `curl -I -L`; each returned
-  HTTP 200.
-- Re-ran `bash scripts/evaluate.sh` and `python validate.py --compare`; all
-  checks passed.
+- Reworded the target and metric descriptions to refer to a fixed baseline
+  detector without describing its implementation.
+- Removed generated `jobs/` logs and `trajectory/` records from the git index;
+  they remain ignored local artifacts and will not ship with the gym.
+- Verified all external sources in `scripts/download.sh`, including the CLIP
+  model repository, TwinSynths archive, CNNDetection repository, ProGAN
+  validation archive, conventional test archive, and all seven optional full
+  training archive parts. Each resolved with HTTP 200.
+- Re-ran `bash scripts/evaluate.sh`, `bash -n scripts/*.sh
+  environment/setup.sh`, and `python validate.py --compare`; all passed.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Improve-mode agents can use
-the implemented method and full TwinSynths scores as a baseline, while
-from-scratch agents can use the method-agnostic problem, data, and evaluation
-interfaces without seeing implementation details in the protected docs.
+The workspace is ready to serve as a research gym. Improve-mode agents have a
+working paper implementation and reproduced scores. From-scratch agents can use
+the problem, data, and evaluation interfaces without relying on method code.
+The train/test evaluators are artifact-based, lightweight, independent, and
+score the same discovered method keys.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: high
 - Key limitation: training is scaled to the accessible ForenSynths validation
-  archive rather than the paper's full training archive.
+  archive rather than the paper's full ProGAN training archive.
