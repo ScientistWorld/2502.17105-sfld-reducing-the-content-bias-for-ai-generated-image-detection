@@ -29,5 +29,10 @@
 - SFLD evaluated on the public TwinSynths benchmark and improved over the 224-only baseline on aggregate AP, GAN AP, and diffusion-model AP.
 - The reproduced values are below the paper's full-scale numbers, so an extended training run is being submitted to improve the strength of the reproduction.
 
+### [2026-06-13 22:05] - core_claim
+- Job `108dd161-340` completed with exit code 0.
+- Extended training and 10-view TwinSynths inference improved SFLD to 58.13 aggregate AP versus 56.04 for the 224-only baseline.
+- SFLD also improved over the baseline on both GAN AP and diffusion-model AP, preserving the source-specific constraint.
+
 ## Stop Justification
-- Not stopped. The core claim is reproduced at small scale; an extended TwinSynths run is being submitted next.
+- Stopping at `core_claim`. The actual SFLD algorithm is implemented, packaged, and evaluated on the public TwinSynths benchmark with a baseline and source-specific constraint metrics. Further milestones require substantially larger benchmark downloads that are not needed for the minimum reusable gym.

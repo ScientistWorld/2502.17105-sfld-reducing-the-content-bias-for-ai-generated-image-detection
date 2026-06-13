@@ -40,14 +40,20 @@ the actual PatchShuffle ensemble improves over the global-view-only classifier
 on the harder paired benchmark and preserves performance across both generator
 families.
 
+Job `108dd161-340` repeated the TwinSynths evaluation after retraining SFLD on
+more available ForenSynths ProGAN validation examples and using the paper's 10
+test-time shuffled views. SFLD improved to 58.13 aggregate AP, 55.74 GAN AP,
+and 60.67 DM AP. The `224`-only baseline reached 56.04 aggregate AP, 51.99 GAN
+AP, and 59.41 DM AP. This is the final reproduced score in
+`scoring/scores.json`.
+
 ## Remaining
 
-- Run extended training on more available ForenSynths ProGAN validation
-  examples and evaluate TwinSynths again with the paper's 10 test-time
-  shuffled views.
-- Download the full conventional ForenSynths test archive when bandwidth allows
-  and evaluate at least one unseen generator for a stronger milestone.
-- Expand to more benchmark subsets if budget remains.
+- A higher milestone would require the full ForenSynths train set and
+  conventional test archive, or additional low-level/perceptual benchmark data.
+  The current environment stops at `core_claim` because the public TwinSynths
+  result already demonstrates the central SFLD effect and the remaining data
+  transfer is large.
 
 ## Issues
 
@@ -71,5 +77,10 @@ families.
   held-out-class split instead of the full ProGAN training archive and
   cross-generator test suite. This keeps the computation and data transfer
   manageable while preserving the detector-generalization problem.
-- The next TwinSynths run uses the paper's public TwinSynths benchmark but a
-  capped, source-balanced subset to keep inference within the job budget.
+- The final TwinSynths run uses the paper's public TwinSynths benchmark but a
+  capped, source-balanced subset of 512 real and 512 fake examples per source
+  family to keep inference within the job budget.
+- Instead of the full ForenSynths ProGAN train set of 20 classes with 18K real
+  and 18K fake images per class, the reproduction trains on the accessible
+  ProGAN validation archive. This preserves the training procedure and method
+  but reduces scale.

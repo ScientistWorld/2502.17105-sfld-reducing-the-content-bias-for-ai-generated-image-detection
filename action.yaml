@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Retrain SFLD on a larger available ForenSynths subset and re-evaluate TwinSynths with 10 shuffled views."
+notes: "Reproduced SFLD core claim on TwinSynths with source-specific AP metrics and packaged the reusable environment."
