@@ -35,6 +35,6 @@ export EXPERIMENT=twinsynths
 export SFLD_NAME=sfld_224_56_28
 export UNIVFD_NAME=univfd_224
 export PRED_DIR="$PRED_DIR"
-export METRICS=ap,gan_ap,dm_ap
+export METRICS=ap,gan_ap,dm_ap,ap_gap_vs_univfd,gan_ap_gap_vs_univfd,dm_ap_gap_vs_univfd
 bash scripts/evaluate.sh
 python validate.py --compare

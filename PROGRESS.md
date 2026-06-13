@@ -71,6 +71,13 @@ baseline reached 55.00 aggregate AP, 52.67 GAN AP, and 57.02 DM AP. These are
 the final reproduced scores in `scoring/scores.json` and support
 `core_claim_plus`: the SFLD computation improves over the global-view baseline
 on the full accessible TwinSynths archive and on both source-family slices.
+The explicit SFLD-vs-UnivFD gaps are +2.12 aggregate AP, +1.38 GAN AP, and
++3.10 DM AP, which are now recorded as constraint metrics in `scores.json`.
+
+Final validation on 2026-06-13 passed with `python validate.py --compare`:
+reference and score JSON files are valid, `eval/` and `data/` do not import
+from `method/`, and evaluation reads prediction artifacts rather than
+regenerating SFLD.
 
 ## Remaining
 
