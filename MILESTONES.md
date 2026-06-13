@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
+
+### [2026-06-13 22:35] - core_claim_plus
+- Job `355b60af-e7a` completed the corrected full TwinSynths evaluation over all 32,000 public benchmark images.
+- SFLD reached 57.12 AP versus 55.00 AP for the `224`-only baseline, with gains on both GAN AP (54.05 vs. 52.67) and diffusion AP (60.11 vs. 57.02).
+- This extends the prior subset result to the full accessible TwinSynths archive while preserving the paper's core claim that shuffled local views reduce content bias relative to the global-view detector.
 
 ### [2026-06-13 21:05] - core_claim
 - Audited the previous implementation and evaluation. The code implements the actual SFLD computation rather than a surrogate, and `eval/` remains independent from `method/`.
@@ -27,4 +32,4 @@
 - Evaluation reads prediction CSVs without importing method code and writes `scoring/scores.json`.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. The environment contains the actual SFLD method, reusable evaluation, paper reference scores, reproduced TwinSynths scores, documentation, and validated scripts. Higher milestones would require acquiring and running the full ForenSynths conventional benchmark or additional low-level/perceptual datasets.
+- Completed at milestone `core_claim_plus`. The environment contains the actual SFLD method, reusable evaluation, paper reference scores, full public TwinSynths reproduced scores, documentation, and validated scripts. Higher milestones would require acquiring and running the full ForenSynths conventional benchmark or additional low-level/perceptual datasets.

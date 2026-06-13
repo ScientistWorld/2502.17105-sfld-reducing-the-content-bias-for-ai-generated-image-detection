@@ -31,12 +31,12 @@
 
 ## Data
 - [x] Pretrained CLIP model available through `data/downloads/` symlink and `scripts/download.sh`
-- [ ] Full benchmark datasets acquired
+- [x] Full public TwinSynths benchmark acquired
 
 ## Milestones
 - [x] `method_runs`
 - [x] `core_claim`
-- [ ] `core_claim_plus`
+- [x] `core_claim_plus`
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`
