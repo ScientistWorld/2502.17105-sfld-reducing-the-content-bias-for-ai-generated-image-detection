@@ -32,12 +32,19 @@ reached 99.99 AP / 99.41 accuracy, while the `224`-only baseline reached 100.00
 AP / 99.02 accuracy. This is a valid real-data method run, but the split is
 still too saturated to establish the core claim cleanly.
 
+Job `fa5355e4-361` evaluated the trained SFLD checkpoint on the public
+TwinSynths benchmark. SFLD reached 56.53 aggregate AP, 54.17 GAN AP, and 58.94
+DM AP. The `224`-only UnivFD-style baseline reached 55.70 aggregate AP, 52.29
+GAN AP, and 58.25 DM AP. This supports the paper's core claim at small scale:
+the actual PatchShuffle ensemble improves over the global-view-only classifier
+on the harder paired benchmark and preserves performance across both generator
+families.
+
 ## Remaining
 
-- Evaluate the trained ForenSynths checkpoint on TwinSynths with aggregate,
-  GAN-specific, and diffusion-specific AP.
-- If the TwinSynths subset remains saturated, expand the source-balanced sample
-  or adjust the training/evaluation split before claiming `core_claim`.
+- Run extended training on more available ForenSynths ProGAN validation
+  examples and evaluate TwinSynths again with the paper's 10 test-time
+  shuffled views.
 - Download the full conventional ForenSynths test archive when bandwidth allows
   and evaluate at least one unseen generator for a stronger milestone.
 - Expand to more benchmark subsets if budget remains.

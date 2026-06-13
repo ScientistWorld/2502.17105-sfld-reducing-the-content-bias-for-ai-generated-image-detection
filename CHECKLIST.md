@@ -9,11 +9,11 @@
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py --reference-only`
-- [ ] `scoring/scores.json` — reproduced numbers
-- [ ] `scoring/EXPERIMENTS.md`
-- [ ] `scoring/TARGETS.md`
-- [ ] `scoring/CONSTRAINTS.md`
-- [ ] `scoring/DIRECTION.md`
+- [x] `scoring/scores.json` — reproduced numbers
+- [x] `scoring/EXPERIMENTS.md`
+- [x] `scoring/TARGETS.md`
+- [x] `scoring/CONSTRAINTS.md`
+- [x] `scoring/DIRECTION.md`
 
 ## Code
 - [x] Evaluation code in `eval/`
@@ -35,7 +35,7 @@
 
 ## Milestones
 - [x] `method_runs`
-- [ ] `core_claim`
+- [x] `core_claim`
 - [ ] `core_claim_plus`
 - [ ] `secondary_claims`
 - [ ] `majority`

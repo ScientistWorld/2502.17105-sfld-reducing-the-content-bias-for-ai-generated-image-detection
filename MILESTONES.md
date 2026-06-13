@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -24,5 +24,10 @@
 - SFLD trained and evaluated on the official ForenSynths ProGAN validation archive with held-out semantic classes.
 - The held-out split was saturated for both SFLD and the 224-only baseline, so the next job targets TwinSynths source-specific AP before claiming `core_claim`.
 
+### [2026-06-13 21:25] - core_claim
+- Job `fa5355e4-361` completed with exit code 0.
+- SFLD evaluated on the public TwinSynths benchmark and improved over the 224-only baseline on aggregate AP, GAN AP, and diffusion-model AP.
+- The reproduced values are below the paper's full-scale numbers, so an extended training run is being submitted to improve the strength of the reproduction.
+
 ## Stop Justification
-- Not stopped. A TwinSynths GAN/DM evaluation job is being submitted next.
+- Not stopped. The core claim is reproduced at small scale; an extended TwinSynths run is being submitted next.

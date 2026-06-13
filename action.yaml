@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Evaluate the trained SFLD checkpoint on the public TwinSynths GAN/DM benchmark with source-specific AP metrics."
+milestone: core_claim
+notes: "Retrain SFLD on a larger available ForenSynths subset and re-evaluate TwinSynths with 10 shuffled views."

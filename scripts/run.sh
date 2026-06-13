@@ -5,7 +5,15 @@ set -euo pipefail
 
 cd /home/user
 
-if [ -f data/downloads/TwinSynths/TwinSynths.zip ] && [ -f checkpoints/sfld_forensynths_holdout/sfld_heads.pt ]; then
+if [ -f data/downloads/TwinSynths/TwinSynths.zip ] && [ -f data/downloads/forensynths/val/progan_val.zip ]; then
+  export EPOCHS=${EPOCHS:-3}
+  export BATCH_SIZE=${BATCH_SIZE:-16}
+  export N_VIEWS=${N_VIEWS:-10}
+  export TRAIN_MAX_PER_LABEL=${TRAIN_MAX_PER_LABEL:-4000}
+  export MAX_TRAIN_SAMPLES=${MAX_TRAIN_SAMPLES:-6000}
+  export MAX_PER_SOURCE_LABEL=${MAX_PER_SOURCE_LABEL:-512}
+  bash scripts/run_twinsynths_extended.sh
+elif [ -f data/downloads/TwinSynths/TwinSynths.zip ] && [ -f checkpoints/sfld_forensynths_holdout/sfld_heads.pt ]; then
   export BATCH_SIZE=${BATCH_SIZE:-16}
   export N_VIEWS=${N_VIEWS:-5}
   export MAX_PER_SOURCE_LABEL=${MAX_PER_SOURCE_LABEL:-512}
