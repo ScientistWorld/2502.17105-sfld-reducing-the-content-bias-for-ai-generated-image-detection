@@ -1,8 +1,8 @@
 #!/bin/bash
 # Download all data and model assets required by this reproduction.
 #
-# Estimated minimum download size: ~22.7 GB for CLIP, ProGAN val, and
-# conventional test set. Full ProGAN train adds ~70 GB in seven 10 GB parts.
+# Estimated minimum download size: ~24.9 GB for CLIP, TwinSynths, ProGAN val,
+# and conventional test set. Full ProGAN train adds ~70 GB in seven 10 GB parts.
 
 set -euo pipefail
 
@@ -14,10 +14,12 @@ if [ ! -e data/downloads/clip-vit-large-patch14 ]; then
     --local-dir data/downloads/clip-vit-large-patch14
 fi
 
-if [ ! -e data/downloads/TwinSynths ]; then
-  huggingface-cli download koooooooook/TwinSynths \
-    --repo-type dataset \
-    --local-dir data/downloads/TwinSynths
+mkdir -p data/downloads/TwinSynths
+if [ ! -f data/downloads/TwinSynths/TwinSynths.zip ]; then
+  wget -c -O data/downloads/TwinSynths/TwinSynths.zip.part \
+    https://huggingface.co/datasets/koooooooook/TwinSynths/resolve/main/TwinSynths.zip
+  unzip -tq data/downloads/TwinSynths/TwinSynths.zip.part
+  mv data/downloads/TwinSynths/TwinSynths.zip.part data/downloads/TwinSynths/TwinSynths.zip
 fi
 
 if [ ! -e data/downloads/CNNDetection ]; then

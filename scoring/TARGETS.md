@@ -1,19 +1,21 @@
 # Evaluation Targets
 
-## Primary: conventional_benchmark
+## Primary: twinsynths
 
-Measures real-versus-generated image detection on semantic categories held out
-from training.
+Measures real-versus-generated image detection on the public TwinSynths
+benchmark, which separates GAN-generated and diffusion-generated fakes.
 
-- **Metric**: `ap` (higher is better), with `accuracy` as a secondary metric.
-- **Run**: `bash scripts/run_forensynths.sh`, then `bash scripts/evaluate.sh`.
+- **Metric**: `ap` (higher is better), with `gan_ap` and `dm_ap` reporting the
+  source-specific slices.
+- **Run**: `bash scripts/run_twinsynths.sh`.
 
 ## Constraint: baseline_comparison
 
 The detector should improve over the same frozen visual backbone evaluated with
-only the global image view; otherwise the result does not establish reduced
-content bias.
+only the global image view, particularly on the source-specific AP metrics;
+otherwise the result does not establish reduced content bias.
 
-- **Metric**: `ap` gap between `sfld_224_56_28` and `univfd_224` (higher gap is
-  better for the proposed method).
-- **Run**: produced by the same prediction CSVs and `scripts/evaluate.sh`.
+- **Metric**: `ap`, `gan_ap`, and `dm_ap` gaps between `sfld_224_56_28` and
+  `univfd_224` (higher gaps are better for the proposed method).
+- **Run**: produced by the same TwinSynths prediction CSVs and
+  `scripts/evaluate.sh`.

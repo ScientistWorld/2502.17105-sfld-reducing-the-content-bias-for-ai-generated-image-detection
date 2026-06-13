@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Train SFLD on official ForenSynths ProGAN validation images and evaluate on held-out semantic categories for the conventional benchmark target."
+notes: "Evaluate the trained SFLD checkpoint on the public TwinSynths GAN/DM benchmark with source-specific AP metrics."

@@ -1,10 +1,9 @@
 # Experiment Overview
 
-## conventional_benchmark
+## twinsynths
 
-Tests whether a detector trained on official ForenSynths ProGAN validation
-images can generalize to semantic classes withheld during training. The purpose
-is to expose content-bias failure modes while keeping the evaluation on real
-benchmark imagery. The current reproduction uses a smaller held-out-content
-version of the paper's conventional benchmark because the full conventional
-test archive is large.
+Tests whether a detector trained away from TwinSynths can distinguish real
+images from generated images on a held-out benchmark containing both GAN and
+diffusion outputs. The aggregate score measures overall detection, while the
+source-specific scores check that gains do not come from improving only one
+generator family.

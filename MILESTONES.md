@@ -19,5 +19,10 @@
 - Balanced smoke evaluation produced finite AP, accuracy, and AUROC for SFLD and the 224-only baseline.
 - Both detectors were perfect on the procedural smoke task, so the result validates execution but is too easy for `core_claim`.
 
+### [2026-06-13 20:45] - method_runs
+- Job `1f814734-cd8` completed with exit code 0.
+- SFLD trained and evaluated on the official ForenSynths ProGAN validation archive with held-out semantic classes.
+- The held-out split was saturated for both SFLD and the 224-only baseline, so the next job targets TwinSynths source-specific AP before claiming `core_claim`.
+
 ## Stop Justification
-- Not stopped. A real-data ForenSynths held-out-content job is being submitted next.
+- Not stopped. A TwinSynths GAN/DM evaluation job is being submitted next.

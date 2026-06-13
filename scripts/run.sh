@@ -5,7 +5,12 @@ set -euo pipefail
 
 cd /home/user
 
-if [ -f data/downloads/forensynths/val/progan_val.zip ]; then
+if [ -f data/downloads/TwinSynths/TwinSynths.zip ] && [ -f checkpoints/sfld_forensynths_holdout/sfld_heads.pt ]; then
+  export BATCH_SIZE=${BATCH_SIZE:-16}
+  export N_VIEWS=${N_VIEWS:-5}
+  export MAX_PER_SOURCE_LABEL=${MAX_PER_SOURCE_LABEL:-512}
+  bash scripts/run_twinsynths.sh
+elif [ -f data/downloads/forensynths/val/progan_val.zip ]; then
   export EPOCHS=${EPOCHS:-2}
   export BATCH_SIZE=${BATCH_SIZE:-16}
   export N_VIEWS=${N_VIEWS:-5}

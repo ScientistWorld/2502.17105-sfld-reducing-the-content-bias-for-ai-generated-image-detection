@@ -26,13 +26,20 @@ baseline. Both reached perfect scores on the procedural smoke set, confirming
 the implementation runs but also confirming that this dataset is too easy to
 support the paper's core claim.
 
+Job `1f814734-cd8` trained on the official ForenSynths ProGAN validation
+archive with held-out semantic classes and evaluated the held-out split. SFLD
+reached 99.99 AP / 99.41 accuracy, while the `224`-only baseline reached 100.00
+AP / 99.02 accuracy. This is a valid real-data method run, but the split is
+still too saturated to establish the core claim cleanly.
+
 ## Remaining
 
-- Train on the official ProGAN validation archive with held-out semantic
-  categories to test a nontrivial content-bias setting.
+- Evaluate the trained ForenSynths checkpoint on TwinSynths with aggregate,
+  GAN-specific, and diffusion-specific AP.
+- If the TwinSynths subset remains saturated, expand the source-balanced sample
+  or adjust the training/evaluation split before claiming `core_claim`.
 - Download the full conventional ForenSynths test archive when bandwidth allows
-  and evaluate at least one unseen generator before claiming a stronger
-  milestone.
+  and evaluate at least one unseen generator for a stronger milestone.
 - Expand to more benchmark subsets if budget remains.
 
 ## Issues
@@ -44,6 +51,8 @@ support the paper's core claim.
   stopped it because throughput dropped sharply; the reproducible `download.sh`
   path remains available and now writes archives atomically to avoid accepting
   partial downloads.
+- Downloaded the public TwinSynths archive from Hugging Face and verified the
+  zip successfully with `unzip -tq`.
 
 ## Deviations from Paper
 
@@ -55,3 +64,5 @@ support the paper's core claim.
   held-out-class split instead of the full ProGAN training archive and
   cross-generator test suite. This keeps the computation and data transfer
   manageable while preserving the detector-generalization problem.
+- The next TwinSynths run uses the paper's public TwinSynths benchmark but a
+  capped, source-balanced subset to keep inference within the job budget.
