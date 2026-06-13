@@ -35,4 +35,4 @@
 - SFLD also improved over the baseline on both GAN AP and diffusion-model AP, preserving the source-specific constraint.
 
 ## Stop Justification
-- Stopping at `core_claim`. The actual SFLD algorithm is implemented, packaged, and evaluated on the public TwinSynths benchmark with a baseline and source-specific constraint metrics. Further milestones require substantially larger benchmark downloads that are not needed for the minimum reusable gym.
+- Completed at milestone `core_claim`.
