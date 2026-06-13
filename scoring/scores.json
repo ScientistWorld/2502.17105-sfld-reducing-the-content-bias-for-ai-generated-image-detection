@@ -1,18 +1,14 @@
 {
   "experiments": {
-    "smoke_generated_detection": {
+    "conventional_benchmark": {
       "results": {
-        "sfld": {
-          "ap": 100.0,
-          "accuracy": 100.0,
-          "n_samples": 64.0,
-          "auroc": 100.0
+        "sfld_224_56_28": {
+          "ap": 99.9894186386018,
+          "accuracy": 99.4140625
         },
         "univfd_224": {
-          "ap": 100.0,
-          "accuracy": 100.0,
-          "n_samples": 64.0,
-          "auroc": 100.0
+          "ap": 99.99848005836576,
+          "accuracy": 99.0234375
         }
       }
     }
