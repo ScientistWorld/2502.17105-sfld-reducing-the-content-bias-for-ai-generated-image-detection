@@ -34,11 +34,13 @@ class SFLDConfig:
 
 
 class ManifestDataset(Dataset):
-    def __init__(self, manifest: str | Path, max_samples: int | None = None):
+    def __init__(self, manifest: str | Path, max_samples: int | None = None, exclude_paths: set[str] | None = None):
         with Path(manifest).open() as f:
             rows = list(csv.DictReader(f))
         if max_samples is not None:
             rows = balanced_prefix(rows, max_samples)
+        if exclude_paths:
+            rows = [row for row in rows if row["path"] not in exclude_paths]
         self.rows = rows
 
     def __len__(self) -> int:
@@ -236,30 +238,58 @@ def predict(checkpoint: str, manifest: str, out_csv: str, model_dir: str | None 
     config = model.config
     n_views = n_views if n_views is not None else config.n_views
     batch_size = batch_size if batch_size is not None else config.batch_size
-    loader = DataLoader(ManifestDataset(manifest, max_samples), batch_size=batch_size, shuffle=False,
-                        num_workers=2, collate_fn=collate_pil)
     out_path = Path(out_csv)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = ["path", "label", "source", "class", "logit", "prob"] + [f"logit_{s}" for s in config.patch_sizes]
-    rows = []
-    with torch.no_grad():
-        for batch_idx, batch in enumerate(tqdm(loader, desc="predict")):
-            logits, per_size = model.ensemble_logits(batch["images"], device, n_views=n_views, seed=config.seed + batch_idx * 10000)
-            probs = torch.sigmoid(logits)
-            for i, path in enumerate(batch["paths"]):
-                row = {
-                    "path": path,
-                    "label": int(batch["labels"][i].item()),
-                    "source": batch["sources"][i],
-                    "class": batch["classes"][i],
-                    "logit": float(logits[i].cpu()),
-                    "prob": float(probs[i].cpu()),
-                }
-                for s, vals in per_size.items():
-                    row[f"logit_{s}"] = float(vals[i].cpu())
-                rows.append(row)
-    with out_path.open("w", newline="") as f:
+
+    completed_paths: set[str] = set()
+    append = False
+    if out_path.exists() and out_path.stat().st_size > 0:
+        with out_path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames == fieldnames:
+                completed_paths = {row["path"] for row in reader if row.get("path")}
+                append = bool(completed_paths)
+            elif reader.fieldnames is not None:
+                raise ValueError(
+                    f"Cannot resume {out_path}: existing columns {reader.fieldnames} "
+                    f"do not match expected columns {fieldnames}"
+                )
+        if completed_paths:
+            print(f"resuming prediction: found {len(completed_paths)} completed rows in {out_path}")
+
+    dataset = ManifestDataset(manifest, max_samples, exclude_paths=completed_paths)
+    if len(dataset) == 0:
+        print(f"prediction already complete for {manifest}")
+        return out_path
+
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False,
+                        num_workers=2, collate_fn=collate_pil)
+    mode = "a" if append else "w"
+    with out_path.open(mode, newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+        if not append:
+            writer.writeheader()
+        with torch.no_grad():
+            for batch_idx, batch in enumerate(tqdm(loader, desc="predict")):
+                logits, per_size = model.ensemble_logits(
+                    batch["images"],
+                    device,
+                    n_views=n_views,
+                    seed=config.seed + (batch_idx + len(completed_paths) // batch_size) * 10000,
+                )
+                probs = torch.sigmoid(logits)
+                for i, path in enumerate(batch["paths"]):
+                    row = {
+                        "path": path,
+                        "label": int(batch["labels"][i].item()),
+                        "source": batch["sources"][i],
+                        "class": batch["classes"][i],
+                        "logit": float(logits[i].cpu()),
+                        "prob": float(probs[i].cpu()),
+                    }
+                    for s, vals in per_size.items():
+                        row[f"logit_{s}"] = float(vals[i].cpu())
+                    writer.writerow(row)
+                f.flush()
     return out_path

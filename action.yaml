@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Resubmitting corrected full TwinSynths evaluation. Previous job created the 32,000-image manifest but predicted the old capped 2,048-image manifest because run_twinsynths.sh ignored TWINSYNTHS_MANIFEST; that handoff is now fixed."
+notes: "Retrying the full 32,000-image TwinSynths evaluation from the existing SFLD checkpoint. The previous corrected run was preempted before final CSV write, so prediction now appends and flushes rows batch-by-batch and resumes from any completed paths."

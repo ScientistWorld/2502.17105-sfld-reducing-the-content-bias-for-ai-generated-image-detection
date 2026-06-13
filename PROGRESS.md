@@ -57,6 +57,13 @@ used the old capped `twinsynths_eval.csv` manifest because `run_twinsynths.sh`
 did not inherit `TWINSYNTHS_MANIFEST`. I fixed that handoff and am resubmitting
 the corrected full-archive evaluation.
 
+Job `4d352ffe-f08` started the corrected 32,000-image full TwinSynths
+prediction, but the scheduler preempted and then orphaned the job before the
+prediction pass reached its final CSV write. I updated `method/sfld.py` so
+prediction resumes from an existing CSV, skips completed image paths, appends
+new rows, and flushes after every batch. The next full TwinSynths job can now
+preserve useful work across preemption instead of restarting from scratch.
+
 ## Remaining
 
 - A higher milestone would require the full ForenSynths train set and
@@ -82,6 +89,8 @@ the corrected full-archive evaluation.
 - Job `9fb89565-74d` was successful but did not evaluate the intended full
   TwinSynths manifest; this was a script variable handoff bug, now fixed in
   `scripts/run_twinsynths.sh`.
+- Job `4d352ffe-f08` was killed by cluster preemption/orphaning, not a model or
+  data error. Prediction is now resumable to make repeated submissions robust.
 
 ## Deviations from Paper
 

@@ -13,6 +13,10 @@
 - Reviewed job `9fb89565-74d`: it completed successfully but still predicted only 2,048 images because `run_twinsynths.sh` ignored the `TWINSYNTHS_MANIFEST` override.
 - Fixed `run_twinsynths.sh` so the prediction manifest inherits `TWINSYNTHS_MANIFEST`, enabling the intended 32,000-image full TwinSynths evaluation on the next job.
 
+### [2026-06-13 21:49] - core_claim
+- Reviewed job `4d352ffe-f08`: the corrected full TwinSynths run began normally but was preempted/orphaned before the final prediction CSV write.
+- Made SFLD prediction resumable by appending and flushing completed rows batch by batch, so the full-archive evaluation can survive future scheduler interruptions.
+
 ### [2026-06-13 21:03] - core_claim
 - Implemented the paper's actual SFLD algorithm: frozen CLIP ViT-L/14 encoder, independent PatchShuffle heads for patch sizes 224, 56, and 28, multi-view shuffled inference, and logit averaging.
 - Trained on accessible ForenSynths ProGAN validation data and evaluated on the public TwinSynths benchmark.
