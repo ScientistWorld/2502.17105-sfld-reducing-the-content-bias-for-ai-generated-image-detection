@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim_plus
-notes: "Completed full public TwinSynths evaluation over 32,000 images. SFLD improves over the 224-only baseline on aggregate AP and both GAN/diffusion AP slices; docs, scores, and validation are up to date."
+action: pending
+gpus: 1
+test: false
+milestone: core_claim
+notes: ""
