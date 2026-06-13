@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Reproduced the core SFLD claim at reduced scale on the public TwinSynths benchmark. SFLD improves over the 224-only UnivFD-style baseline on aggregate, GAN, and DM AP; packaging and validation are complete."
+notes: "Audit restored core_claim. Submitting full TwinSynths evaluation (32,000 images) using the existing SFLD checkpoint to strengthen or extend the core claim beyond the previous 2,048-image subset."

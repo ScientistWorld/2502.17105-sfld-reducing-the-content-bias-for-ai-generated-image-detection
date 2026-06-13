@@ -81,7 +81,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True, help="Extracted TwinSynths directory containing TwinSynths_DM and TwinSynths_GAN.")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--max-per-source-label", type=int, default=512)
+    parser.add_argument(
+        "--max-per-source-label",
+        type=int,
+        default=None,
+        help="Optional cap per (source, label) bucket. Omit to use all images.",
+    )
     parser.add_argument("--seed", type=int, default=123)
     args = parser.parse_args()
 

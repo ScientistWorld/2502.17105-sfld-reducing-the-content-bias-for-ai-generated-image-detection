@@ -22,7 +22,13 @@ if [ ! -f "$EXTRACT_DIR/.extracted" ]; then
   touch "$EXTRACT_DIR/.extracted"
 fi
 
-python data/twinsynths_manifest.py \
-  --root "$EXTRACT_DIR/TwinSynths" \
-  --out "$MANIFEST" \
-  --max-per-source-label "$MAX_PER_SOURCE_LABEL"
+manifest_args=(
+  --root "$EXTRACT_DIR/TwinSynths"
+  --out "$MANIFEST"
+)
+
+if [ "$MAX_PER_SOURCE_LABEL" != "0" ]; then
+  manifest_args+=(--max-per-source-label "$MAX_PER_SOURCE_LABEL")
+fi
+
+python data/twinsynths_manifest.py "${manifest_args[@]}"

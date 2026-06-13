@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-13 21:05] - core_claim
+- Audited the previous implementation and evaluation. The code implements the actual SFLD computation rather than a surrogate, and `eval/` remains independent from `method/`.
+- Confirmed `python validate.py --compare` passes and the previous TwinSynths subset scores are produced from prediction CSVs.
+- Fixed full TwinSynths manifest generation so `MAX_PER_SOURCE_LABEL=0` evaluates all available public TwinSynths images, then prepared a full-archive evaluation job.
+
 ### [2026-06-13 21:03] - core_claim
 - Implemented the paper's actual SFLD algorithm: frozen CLIP ViT-L/14 encoder, independent PatchShuffle heads for patch sizes 224, 56, and 28, multi-view shuffled inference, and logit averaging.
 - Trained on accessible ForenSynths ProGAN validation data and evaluated on the public TwinSynths benchmark.

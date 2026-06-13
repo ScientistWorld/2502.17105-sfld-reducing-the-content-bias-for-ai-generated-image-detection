@@ -13,6 +13,8 @@
   compute node.
 - Added `scoring/reference.json` with paper-reported conventional, TwinSynths,
   and low-level/perceptual metrics.
+- Follow-up audit confirmed the implementation is not a surrogate and the
+  evaluator scores prediction artifacts independently from `method/`.
 
 ## Results
 
@@ -47,6 +49,12 @@ and 60.67 DM AP. The `224`-only baseline reached 56.04 aggregate AP, 51.99 GAN
 AP, and 59.41 DM AP. This is the final reproduced score in
 `scoring/scores.json`.
 
+Follow-up audit on 2026-06-13 found the prior core claim technically sound.
+I fixed the TwinSynths manifest script so `MAX_PER_SOURCE_LABEL=0` means "use
+all available images" rather than falling back to the 512-per-bucket default.
+The next submitted job evaluates the existing trained checkpoint on the full
+32,000-image public TwinSynths archive.
+
 ## Remaining
 
 - A higher milestone would require the full ForenSynths train set and
@@ -54,6 +62,9 @@ AP, and 59.41 DM AP. This is the final reproduced score in
   The current environment stops at `core_claim` because the public TwinSynths
   result already demonstrates the central SFLD effect and the remaining data
   transfer is large.
+- If the full TwinSynths job preserves the SFLD-over-224-only improvement on
+  aggregate AP and both source slices, update the milestone to
+  `core_claim_plus`.
 
 ## Issues
 
