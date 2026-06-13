@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "smoke_generated_detection": {
+      "results": {
+        "sfld": {
+          "ap": 0.0,
+          "accuracy": 100.0,
+          "n_samples": 32.0,
+          "auroc": NaN
+        },
+        "univfd_224": {
+          "ap": 0.0,
+          "accuracy": 100.0,
+          "n_samples": 32.0,
+          "auroc": NaN
+        }
+      }
+    }
+  }
+}
