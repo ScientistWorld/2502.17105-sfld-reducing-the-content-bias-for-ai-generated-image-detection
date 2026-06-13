@@ -38,7 +38,7 @@ class ManifestDataset(Dataset):
         with Path(manifest).open() as f:
             rows = list(csv.DictReader(f))
         if max_samples is not None:
-            rows = rows[:max_samples]
+            rows = balanced_prefix(rows, max_samples)
         self.rows = rows
 
     def __len__(self) -> int:
@@ -54,6 +54,25 @@ class ManifestDataset(Dataset):
             "source": row.get("source", ""),
             "class": row.get("class", ""),
         }
+
+
+def balanced_prefix(rows: list[dict[str, str]], max_samples: int) -> list[dict[str, str]]:
+    """Take a deterministic label-balanced subset when limiting manifests."""
+    if max_samples >= len(rows):
+        return rows
+    by_label: dict[str, list[dict[str, str]]] = {}
+    for row in rows:
+        by_label.setdefault(str(row["label"]), []).append(row)
+    labels = sorted(by_label)
+    if len(labels) < 2:
+        return rows[:max_samples]
+    base = max_samples // len(labels)
+    remainder = max_samples % len(labels)
+    selected: list[dict[str, str]] = []
+    for idx, label in enumerate(labels):
+        take = base + (1 if idx < remainder else 0)
+        selected.extend(by_label[label][:take])
+    return selected
 
 
 def collate_pil(batch: list[dict[str, object]]) -> dict[str, object]:
@@ -241,4 +260,3 @@ def predict(checkpoint: str, manifest: str, out_csv: str, model_dir: str | None 
         writer.writeheader()
         writer.writerows(rows)
     return out_path
-

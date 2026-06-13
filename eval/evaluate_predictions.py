@@ -20,15 +20,18 @@ def read_predictions(path: Path) -> tuple[list[int], list[float]]:
 def metrics(path: Path) -> dict[str, float]:
     y_true, y_prob = read_predictions(path)
     y_pred = [1 if p >= 0.5 else 0 for p in y_prob]
+    if len(set(y_true)) < 2:
+        ap = 100.0 if y_true and y_true[0] == 1 else 0.0
+        auroc = 50.0
+    else:
+        ap = 100.0 * average_precision_score(y_true, y_prob)
+        auroc = 100.0 * roc_auc_score(y_true, y_prob)
     out = {
-        "ap": 100.0 * average_precision_score(y_true, y_prob),
+        "ap": ap,
         "accuracy": 100.0 * accuracy_score(y_true, y_pred),
         "n_samples": float(len(y_true)),
+        "auroc": auroc,
     }
-    try:
-        out["auroc"] = 100.0 * roc_auc_score(y_true, y_prob)
-    except ValueError:
-        out["auroc"] = 0.0
     return out
 
 
@@ -45,10 +48,10 @@ def main() -> None:
         results["univfd_224"] = metrics(args.univfd)
     scores = {"experiments": {args.experiment: {"results": results}}}
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(scores, indent=2))
-    print(json.dumps(scores, indent=2))
+    payload = json.dumps(scores, indent=2, allow_nan=False)
+    args.out.write_text(payload)
+    print(payload)
 
 
 if __name__ == "__main__":
     main()
-

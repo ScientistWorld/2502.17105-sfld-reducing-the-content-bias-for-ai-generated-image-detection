@@ -11,7 +11,7 @@ export EPOCHS=1
 export BATCH_SIZE=8
 export N_VIEWS=2
 export MAX_TRAIN_SAMPLES=64
-export MAX_EVAL_SAMPLES=32
+export MAX_EVAL_SAMPLES=64
 
 bash scripts/method.sh
 bash scripts/evaluate.sh
