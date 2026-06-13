@@ -13,5 +13,10 @@
 - Continuation audit found the implementation and evaluation separation intact.
 - Restored the milestone to `core_claim_plus` after validating the existing full TwinSynths scores and fixing the final run script to use the safer reproduced training batch size.
 
+### [2026-06-13 23:45] - core_claim_plus
+- Final verification passed after method-agnostic documentation cleanup.
+- Standalone, train, and test evaluators now default to the full TwinSynths prediction artifacts.
+- `bash scripts/evaluate.sh` and `python validate.py --compare` pass.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

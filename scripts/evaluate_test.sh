@@ -6,7 +6,7 @@ set -euo pipefail
 cd /home/user
 
 EXPERIMENT=${EXPERIMENT:-twinsynths}
-PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths}
+PRED_DIR=${PRED_DIR:-outputs/sfld_twinsynths_full}
 TRAIN_SCORES=${TRAIN_SCORES:-scoring/scores_train.json}
 OUT=${OUT:-scoring/scores_test.json}
 METRICS=${METRICS:-ap,auroc,accuracy,balanced_accuracy,brier_score,gan_ap,gan_accuracy,gan_brier_score,dm_ap,dm_accuracy,dm_brier_score,ap_gap_vs_univfd,gan_ap_gap_vs_univfd,dm_ap_gap_vs_univfd,accuracy_gap_vs_univfd,brier_score_gap_vs_univfd}

@@ -260,7 +260,7 @@ def add_gap_metrics(all_metrics: dict[str, dict[str, float]], baseline_name: str
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", default="twinsynths")
-    parser.add_argument("--pred-dir", type=Path, default=Path("outputs/sfld_twinsynths"))
+    parser.add_argument("--pred-dir", type=Path, default=Path("outputs/sfld_twinsynths_full"))
     parser.add_argument("--prediction", action="append", default=[])
     parser.add_argument("--baseline-name", default="")
     parser.add_argument("--metrics", default=DEFAULT_METRICS)

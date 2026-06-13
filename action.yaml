@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final packaging validated: standalone evaluate.sh now defaults to full TwinSynths scores, run.sh/reproduce.sh target the same artifacts, and validate.py --compare passes."
+notes: "Final verification passed at core_claim_plus; docs are method-safe, download URLs resolve, full TwinSynths evaluators validate."
