@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Rerun train/test scoring after canonicalizing SFLD method ID to sfld_224_56_28."
+notes: "Deterministic source/label-stratified half split over TwinSynths rows; 32 train metric values, 32 test metric values; SFLD AP train/test 56.69/56.65 with AP gap vs UniVFD -0.67/+2.30, accuracy gap +3.91/+3.52, Brier gap -6.54/-7.14; no nulls or unresolved caveats."
