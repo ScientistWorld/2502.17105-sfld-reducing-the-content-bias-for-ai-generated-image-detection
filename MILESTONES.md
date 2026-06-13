@@ -32,4 +32,4 @@
 - Evaluation reads prediction CSVs without importing method code and writes `scoring/scores.json`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The environment contains the actual SFLD method, reusable evaluation, paper reference scores, full public TwinSynths reproduced scores, documentation, and validated scripts. Higher milestones would require acquiring and running the full ForenSynths conventional benchmark or additional low-level/perceptual datasets.
+- Completed at milestone `core_claim_plus`.
