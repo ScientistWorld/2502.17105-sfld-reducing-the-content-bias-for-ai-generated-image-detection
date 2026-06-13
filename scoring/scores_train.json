@@ -4,14 +4,14 @@
     "split_style": "deterministic stratified half split over prediction rows by source and label",
     "split_seed": "250217105",
     "prediction_files": {
-      "sfld": "outputs/sfld_twinsynths/sfld_predictions.csv",
+      "sfld_224_56_28": "outputs/sfld_twinsynths/sfld_predictions.csv",
       "univfd_224": "outputs/sfld_twinsynths/univfd_224_predictions.csv"
     }
   },
   "experiments": {
     "twinsynths": {
       "results": {
-        "sfld": {
+        "sfld_224_56_28": {
           "ap": 56.685608165944636,
           "auroc": 58.26301574707031,
           "accuracy": 56.640625,

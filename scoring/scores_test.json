@@ -5,14 +5,14 @@
     "split_seed": "250217105",
     "train_scores": "scoring/scores_train.json",
     "prediction_files": {
-      "sfld": "outputs/sfld_twinsynths/sfld_predictions.csv",
+      "sfld_224_56_28": "outputs/sfld_twinsynths/sfld_predictions.csv",
       "univfd_224": "outputs/sfld_twinsynths/univfd_224_predictions.csv"
     }
   },
   "experiments": {
     "twinsynths": {
       "results": {
-        "sfld": {
+        "sfld_224_56_28": {
           "ap": 56.64522880643336,
           "auroc": 57.907676696777344,
           "accuracy": 55.76171875,
