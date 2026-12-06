@@ -1,9 +1,5 @@
 #!/bin/bash
-# End-to-end reproduction entry point. Assumes scripts/download.sh has already
-# populated data/downloads on an internet-enabled node.
-
+# End-to-end reproduction: scripts/download.sh (internet) must have been run first.
 set -euo pipefail
-
 cd /home/user
-
 bash scripts/run.sh

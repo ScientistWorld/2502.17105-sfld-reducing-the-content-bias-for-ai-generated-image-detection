@@ -1,5 +1,6 @@
 #!/bin/bash
-# TEMPORARY (redteam audit job; restored from git at the end of the audit).
+# TEMPORARY (hardening job): reference end to end + variants + shortcut probes.
+# The reference-only version is restored from tmp/run_reference.sh afterwards.
 set -uo pipefail
 cd /home/user
-bash redteam/_lib/run_all.sh
+bash redteam/hardening/run_job.sh

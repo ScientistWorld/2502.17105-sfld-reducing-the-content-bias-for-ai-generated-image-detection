@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Create UnivFD-style baseline predictions from SFLD output.
+"""UnivFD-style baseline predictions from an SFLD prediction CSV.
 
-The 224-patch SFLD head is exactly the unshuffled CLIP linear classifier path
-used by UnivFD in this reproduction. This script exposes it as a baseline
-artifact without importing evaluation code.
+The 224 head of SFLD is the unshuffled centre-crop CLIP linear probe, i.e. the
+UnivFD setting.  This writes id,prob from its logit (column `logit_224`).
+The gym's fixed baseline files in eval/train/baselines and eval/test/baselines
+were produced this way from the reference run.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -15,26 +15,22 @@ from pathlib import Path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--sfld-predictions", required=True)
-    parser.add_argument("--out-csv", required=True)
-    args = parser.parse_args()
-
-    with Path(args.sfld_predictions).open() as f:
+    p = argparse.ArgumentParser()
+    p.add_argument("--sfld-predictions", required=True)
+    p.add_argument("--out-csv", required=True)
+    a = p.parse_args()
+    with Path(a.sfld_predictions).open(newline="") as f:
         rows = list(csv.DictReader(f))
-    for row in rows:
-        logit = float(row["logit_224"])
-        row["logit"] = logit
-        row["prob"] = 1.0 / (1.0 + math.exp(-logit))
-    out = Path(args.out_csv)
+    out = Path(a.out_csv)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
-    print(out)
+        w = csv.writer(f)
+        w.writerow(["id", "prob", "logit"])
+        for r in rows:
+            z = float(r["logit_224"])
+            w.writerow([r["id"], f"{1.0 / (1.0 + math.exp(-z)):.12g}", f"{z:.6f}"])
+    print(f"wrote {out} ({len(rows)} rows)")
 
 
 if __name__ == "__main__":
     main()
-

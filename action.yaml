@@ -1,8 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job: build blind 256px/JPEG-q75 dev+test inputs, retrain the SFLD reference (ProGAN val, 20 classes) and predict, write fixed baseline files, train/score seeds, weaker and better (blur+JPEG aug) variants, run shortcut probes through the new evaluators."

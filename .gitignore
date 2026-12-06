@@ -233,3 +233,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# hidden-test archives (public, fetched by scripts/download.sh)
+eval/test/downloads/
+.wget-hsts

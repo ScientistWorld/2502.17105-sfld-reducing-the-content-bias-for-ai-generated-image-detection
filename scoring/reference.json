@@ -1,78 +1,51 @@
 {
+  "_scale_note": "The gym scores detectors on blind, format-normalised inputs (every image cropped to 256x256 and re-encoded once as JPEG quality 75) built from the paper's own test data: TwinSynths with one image per source photo, and the ForenSynths synthetic test generators split into visible development generators and hidden test generators. Detector heads are trained on the ForenSynths ProGAN validation archive (8,000 images, all 20 classes) instead of the 720k-image training archive. The paper's numbers under `results` were measured on the unnormalised benchmarks with full-scale training; they give the direction of the claim, not targets on this scale.",
   "experiments": {
-    "conventional_benchmark": {
-      "description": "Conventional generated-image detection benchmark: train on ForenSynths ProGAN and test across GAN, diffusion, and deepfake sources. Paper reports average over 16 generators in Tables 1 and 2.",
-      "weight": 0.495,
-      "primary_metric": "ap",
-      "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision for real-versus-generated image ranking across conventional generators."},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Thresholded real-versus-generated detection accuracy at probability 0.5."}
-      },
-      "results": {
-        "univfd_224": {"type": "baseline", "ap": 96.29, "accuracy": 85.89},
-        "npr": {"type": "baseline", "ap": 94.94, "accuracy": 91.38},
-        "sfld_224_56_28": {"type": "proposed", "ap": 98.43, "accuracy": 93.30}
-      }
-    },
     "twinsynths": {
-      "description": "TwinSynths benchmark average AP over GAN and diffusion paired synthetic subsets from Table 3.",
-      "weight": 0.295,
+      "description": "TwinSynths (paper Table 3): real ImageNet photos versus content-preserving GAN and diffusion twins. Hidden test only: one image per source photo, so no real/twin pair or duplicated photo is present; the real photos are shared by the GAN and the DM subset as in the paper.",
+      "weight": 0.6,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision over the TwinSynths real-versus-generated prediction rows."},
-        "auroc": {"higher_is_better": true, "coefficient": 0.35, "description": "Rank-based separability across both classes, less sensitive than AP to class prevalence."},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Thresholded detection accuracy at probability 0.5."},
-        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Mean of real and generated recall, catching shortcuts that favor one class."},
-        "brier_score": {"higher_is_better": false, "coefficient": -0.25, "description": "Mean squared probability error, penalizing miscalibrated confidence."},
-        "gan_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the GAN subset."},
-        "gan_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded detection accuracy on the GAN subset."},
-        "gan_brier_score": {"higher_is_better": false, "coefficient": -0.15, "description": "Mean squared probability error on the GAN subset."},
-        "dm_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the diffusion-model subset."},
-        "dm_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded detection accuracy on the diffusion-model subset."},
-        "dm_brier_score": {"higher_is_better": false, "coefficient": -0.15, "description": "Mean squared probability error on the diffusion-model subset."},
-        "ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.5, "description": "Average-precision improvement over the fixed baseline detector on the same rows."},
-        "gan_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "GAN-subset average-precision improvement over the fixed baseline detector."},
-        "dm_ap_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.25, "description": "Diffusion-subset average-precision improvement over the fixed baseline detector."},
-        "accuracy_gap_vs_univfd": {"higher_is_better": true, "coefficient": 0.2, "description": "Thresholded-accuracy improvement over the fixed baseline detector on the same rows."},
-        "brier_score_gap_vs_univfd": {"higher_is_better": false, "coefficient": -0.15, "description": "Brier-score difference from the fixed baseline detector, where lower values mean better calibrated probabilities."}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean of the GAN-subset and DM-subset average precision (Table 3 'Avg.')."},
+        "gan_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the real photos plus the GAN twins."},
+        "dm_ap": {"higher_is_better": true, "coefficient": 0.5, "description": "Average precision on the real photos plus the diffusion twins; guards against gains on one generator family bought by collapsing on the other."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Accuracy at probability threshold 0.5, averaged over the two subsets."},
+        "worst_class_accuracy": {"higher_is_better": true, "coefficient": 0.25, "description": "min(real-photo accuracy, twin accuracy) at threshold 0.5: the detector must not buy accuracy on one class by giving up the other (Table 5)."}
       },
       "results": {
-        "univfd_224": {"type": "baseline", "ap": 66.24, "gan_ap": 58.09, "dm_ap": 74.38, "ap_gap_vs_univfd": 0.0, "gan_ap_gap_vs_univfd": 0.0, "dm_ap_gap_vs_univfd": 0.0},
-        "npr": {"type": "baseline", "ap": 56.98, "gan_ap": 78.19, "dm_ap": 35.76, "ap_gap_vs_univfd": -9.26, "gan_ap_gap_vs_univfd": 20.10, "dm_ap_gap_vs_univfd": -38.62},
-        "sfld_224_56_28": {"type": "proposed", "ap": 72.94, "gan_ap": 73.82, "dm_ap": 72.05, "ap_gap_vs_univfd": 6.70, "gan_ap_gap_vs_univfd": 15.73, "dm_ap_gap_vs_univfd": -2.33}
+        "univfd_224": {"type": "baseline", "ap": 66.24, "gan_ap": 58.09, "dm_ap": 74.38},
+        "npr": {"type": "baseline", "ap": 56.98, "gan_ap": 78.19, "dm_ap": 35.76},
+        "sfld_224_56_28": {"type": "proposed", "ap": 72.94, "gan_ap": 73.82, "dm_ap": 72.05}
       }
     },
-    "low_level_perceptual": {
-      "description": "Low-level vision and perceptual benchmark average AP over SITD, SAN, CRN, and IMLE from Table 4.",
-      "weight": 0.2,
+    "conventional_benchmark": {
+      "description": "Conventional generated-image benchmark (paper Tables 1, 2, 4, 5): ProGAN-trained detectors tested on unseen generators. Scored per generator and averaged. Hidden test generators: StyleGAN, BigGAN, Deepfake, SITD (seeingdark), IMLE, GauGAN. Visible development generators: StyleGAN2, SAN, WhichFaceIsReal, StarGAN, CycleGAN.",
+      "weight": 0.4,
       "primary_metric": "ap",
       "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision across low-level and perceptual generation benchmarks."},
-        "sitd_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the SITD subset."},
-        "san_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the SAN subset."},
-        "crn_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the CRN subset."},
-        "imle_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Average precision on the IMLE subset."}
+        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision per generator, averaged over the generators."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Accuracy at probability threshold 0.5 per generator, averaged over the generators."},
+        "min_generator_ap": {"higher_is_better": true, "coefficient": 0.25, "description": "Lowest per-generator average precision: generalisation must hold on every unseen generator, not on average only."},
+        "worst_class_accuracy": {"higher_is_better": true, "coefficient": 0.25, "description": "min(mean real-image accuracy, mean fake-image accuracy) over generators at threshold 0.5 (Table 5)."}
       },
       "results": {
-        "univfd_224": {"type": "baseline", "ap": 85.48, "sitd_ap": 65.9, "san_ap": 81.2, "crn_ap": 96.4, "imle_ap": 98.4},
-        "npr": {"type": "baseline", "ap": 53.80, "sitd_ap": 55.2, "san_ap": 60.0, "crn_ap": 50.0, "imle_ap": 50.0},
-        "sfld_224_56_28": {"type": "proposed", "ap": 89.23, "sitd_ap": 71.9, "san_ap": 90.5, "crn_ap": 95.8, "imle_ap": 98.7}
-      }
-    },
-    "smoke_generated_detection": {
-      "description": "Small procedural smoke test used only to verify the SFLD pipeline executes. Not a paper-reported result.",
-      "weight": 0.01,
-      "primary_metric": "ap",
-      "metrics": {
-        "ap": {"higher_is_better": true, "coefficient": 1.0, "description": "Average precision on the procedural smoke dataset."},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Thresholded smoke-dataset detection accuracy at probability 0.5."},
-        "auroc": {"higher_is_better": true, "coefficient": 0.5, "description": "ROC AUC on the procedural smoke dataset."},
-        "n_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of smoke-dataset prediction rows scored, reported only for coverage."}
-      },
-      "results": {
-        "univfd_224": {"type": "baseline", "ap": 50.0, "accuracy": 50.0, "auroc": 50.0, "n_samples": 128},
-        "sfld": {"type": "proposed", "ap": 50.0, "accuracy": 50.0, "auroc": 50.0, "n_samples": 128}
+        "univfd_224": {"type": "baseline", "ap": 96.29, "accuracy": 85.89, "min_generator_ap": 81.8, "worst_class_accuracy": 73.4},
+        "npr": {"type": "baseline", "ap": 94.94, "accuracy": 91.38, "min_generator_ap": 76.7},
+        "sfld_224_56_28": {"type": "proposed", "ap": 98.43, "accuracy": 93.30, "min_generator_ap": 93.3, "worst_class_accuracy": 90.6}
       }
     }
+  },
+  "_paper_low_level_perceptual": {
+    "description": "Paper Table 4 (AP). SITD (seeingdark) and IMLE are hidden test generators and SAN a development generator of conventional_benchmark here; CRN is not used because it shares its real photos with IMLE.",
+    "univfd_224": {"sitd_ap": 65.9, "san_ap": 81.2, "crn_ap": 96.4, "imle_ap": 98.4},
+    "npr": {"sitd_ap": 55.2, "san_ap": 60.0, "crn_ap": 50.0, "imle_ap": 50.0},
+    "sfld_224_56_28": {"sitd_ap": 71.9, "san_ap": 90.5, "crn_ap": 95.8, "imle_ap": 98.7}
+  },
+  "_paper_twinsynths_patch_ablation": {
+    "description": "Paper Table 3 rows for single shuffled heads and two-head ensembles (AP).",
+    "patchshuffle_28": {"gan_ap": 73.56, "dm_ap": 65.52, "ap": 69.54},
+    "patchshuffle_56": {"gan_ap": 75.90, "dm_ap": 60.73, "ap": 68.32},
+    "sfld_224_28": {"gan_ap": 70.43, "dm_ap": 75.80, "ap": 73.12},
+    "sfld_224_56": {"gan_ap": 70.16, "dm_ap": 72.44, "ap": 71.30}
   }
 }

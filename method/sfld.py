@@ -1,21 +1,42 @@
+"""SFLD: PatchShuffle-based fake-image detector (Gye et al., 2025).
+
+Frozen CLIP ViT-L/14 visual encoder f, one linear head psi_s per patch size s in
+{224, 56, 28}.  The 224 head sees the unshuffled 224x224 centre crop (UnivFD
+setting); the 56 / 28 heads see PatchShuffle views: the image is cut into
+non-overlapping s x s patches (taken from the whole image, Appendix D), a random
+subset/permutation of them is pasted into a 224x224 canvas.  Each head is
+trained independently with BCE (Eq. 2).  At test time (Eq. 3)
+
+    P(fake | x) = sigmoid( 1/k * sum_j psi_{s_j}( 1/N_views * sum_i f(x^i_{s_j}) ) )
+
+with one view for s = 224 and N_views = 10 shuffled views for s = 56, 28.
+Because psi is linear, averaging features over views (Eq. 3) equals averaging
+the view logits (Algorithm 1); the per-view features are therefore averaged once
+and cached, and any set of heads can be applied to the cache.
+
+The crop / shuffle / CLIP normalisation run on the GPU (same operations as the
+PIL + CLIPImageProcessor path: no resize for inputs >= 224 px, centre crop,
+x/255, CLIP mean/std).
+"""
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import json
-import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
 
+import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageFilter
 from torch import nn
-from torch.utils.data import DataLoader, Dataset
-from torchvision.transforms import InterpolationMode
-from torchvision.transforms import functional as TF
 from tqdm import tqdm
-from transformers import CLIPImageProcessor, CLIPVisionModel
+from transformers import CLIPVisionModel
+
+CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
+CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
 
 
 @dataclass(frozen=True)
@@ -30,36 +51,21 @@ class SFLDConfig:
     weight_decay: float = 0.0
     seed: int = 123
     max_train_samples: int | None = None
-    max_eval_samples: int | None = None
+    # optional training-time degradations (off in the paper's setting)
+    aug_blur_prob: float = 0.0
+    aug_blur_sigma: tuple[float, float] = (0.0, 3.0)
+    aug_jpeg_prob: float = 0.0
+    aug_jpeg_quality: tuple[int, int] = (30, 100)
 
 
-class ManifestDataset(Dataset):
-    def __init__(self, manifest: str | Path, max_samples: int | None = None, exclude_paths: set[str] | None = None):
-        with Path(manifest).open() as f:
-            rows = list(csv.DictReader(f))
-        if max_samples is not None:
-            rows = balanced_prefix(rows, max_samples)
-        if exclude_paths:
-            rows = [row for row in rows if row["path"] not in exclude_paths]
-        self.rows = rows
-
-    def __len__(self) -> int:
-        return len(self.rows)
-
-    def __getitem__(self, idx: int) -> dict[str, object]:
-        row = self.rows[idx]
-        image = Image.open(row["path"]).convert("RGB")
-        return {
-            "image": image,
-            "label": float(row["label"]),
-            "path": row["path"],
-            "source": row.get("source", ""),
-            "class": row.get("class", ""),
-        }
+# ----------------------------------------------------------------------------- data
+def read_manifest(manifest: str | Path) -> list[dict[str, str]]:
+    with Path(manifest).open(newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def balanced_prefix(rows: list[dict[str, str]], max_samples: int) -> list[dict[str, str]]:
-    """Take a deterministic label-balanced subset when limiting manifests."""
+    """Deterministic label-balanced subset when limiting a manifest."""
     if max_samples >= len(rows):
         return rows
     by_label: dict[str, list[dict[str, str]]] = {}
@@ -69,227 +75,263 @@ def balanced_prefix(rows: list[dict[str, str]], max_samples: int) -> list[dict[s
     for label_rows in by_label.values():
         rng.shuffle(label_rows)
     labels = sorted(by_label)
-    if len(labels) < 2:
-        return rows[:max_samples]
-    base = max_samples // len(labels)
-    remainder = max_samples % len(labels)
-    selected: list[dict[str, str]] = []
-    for idx, label in enumerate(labels):
-        take = base + (1 if idx < remainder else 0)
-        selected.extend(by_label[label][:take])
-    return selected
-
-
-def collate_pil(batch: list[dict[str, object]]) -> dict[str, object]:
-    return {
-        "images": [b["image"] for b in batch],
-        "labels": torch.tensor([b["label"] for b in batch], dtype=torch.float32),
-        "paths": [b["path"] for b in batch],
-        "sources": [b["source"] for b in batch],
-        "classes": [b["class"] for b in batch],
-    }
-
-
-def center_crop_224(image: Image.Image, image_size: int = 224) -> Image.Image:
-    if min(image.size) < image_size:
-        image = TF.resize(image, image_size, interpolation=InterpolationMode.BICUBIC)
-    return TF.center_crop(image, [image_size, image_size])
-
-
-def patch_shuffle(image: Image.Image, patch_size: int, image_size: int = 224, rng: random.Random | None = None) -> Image.Image:
-    """PatchShuffle from the paper.
-
-    For 224 this is equivalent to the UnivFD CLIP center-crop path. For smaller
-    patch sizes, non-overlapping patches are sampled from the available image
-    area and shuffled into a 224x224 canvas.
-    """
-    if patch_size == image_size:
-        return center_crop_224(image, image_size)
-    rng = rng or random
-    w, h = image.size
-    if w < patch_size or h < patch_size:
-        image = TF.resize(image, max(patch_size, image_size), interpolation=InterpolationMode.BICUBIC)
-        w, h = image.size
-
-    cols = w // patch_size
-    rows = h // patch_size
-    usable_w = cols * patch_size
-    usable_h = rows * patch_size
-    left = max(0, (w - usable_w) // 2)
-    top = max(0, (h - usable_h) // 2)
-    patches = []
-    for yy in range(rows):
-        for xx in range(cols):
-            patches.append(image.crop((left + xx * patch_size, top + yy * patch_size,
-                                       left + (xx + 1) * patch_size, top + (yy + 1) * patch_size)))
-    needed = (image_size // patch_size) ** 2
-    if len(patches) < needed:
-        base = center_crop_224(image, image_size)
-        patches = [
-            base.crop((xx * patch_size, yy * patch_size, (xx + 1) * patch_size, (yy + 1) * patch_size))
-            for yy in range(image_size // patch_size)
-            for xx in range(image_size // patch_size)
-        ]
-    selected = rng.sample(patches, needed) if len(patches) >= needed else [rng.choice(patches) for _ in range(needed)]
-    rng.shuffle(selected)
-    out = Image.new("RGB", (image_size, image_size))
-    grid = image_size // patch_size
-    for idx, patch in enumerate(selected):
-        out.paste(patch, ((idx % grid) * patch_size, (idx // grid) * patch_size))
+    base, rem = divmod(max_samples, len(labels))
+    out: list[dict[str, str]] = []
+    for i, label in enumerate(labels):
+        out.extend(by_label[label][: base + (1 if i < rem else 0)])
     return out
 
 
+def load_rgb(path: str | Path, min_side: int = 224) -> Image.Image:
+    img = Image.open(path).convert("RGB")
+    if min(img.size) < min_side:  # never needed for 256 px inputs
+        w, h = img.size
+        scale = min_side / min(w, h)
+        img = img.resize((max(min_side, round(w * scale)), max(min_side, round(h * scale))), Image.BICUBIC)
+    return img
+
+
+def to_uint8(img: Image.Image) -> torch.Tensor:
+    return torch.from_numpy(np.asarray(img, dtype=np.uint8).copy()).permute(2, 0, 1)  # (3, H, W)
+
+
+def degrade(img: Image.Image, cfg: SFLDConfig, rng: random.Random) -> Image.Image:
+    """Blur / JPEG training augmentation (CNNDetection style); identity by default."""
+    if cfg.aug_blur_prob > 0 and rng.random() < cfg.aug_blur_prob:
+        img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(*cfg.aug_blur_sigma)))
+    if cfg.aug_jpeg_prob > 0 and rng.random() < cfg.aug_jpeg_prob:
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=rng.randint(*cfg.aug_jpeg_quality))
+        img = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
+    return img
+
+
+# ------------------------------------------------------------------------- views
+def center_crop(x: torch.Tensor, size: int = 224) -> torch.Tensor:
+    _, _, h, w = x.shape
+    top, left = int(round((h - size) / 2.0)), int(round((w - size) / 2.0))
+    return x[:, :, top:top + size, left:left + size]
+
+
+def patch_shuffle(x: torch.Tensor, s: int, rngs: list[np.random.Generator], image_size: int = 224) -> torch.Tensor:
+    """PatchShuffle a batch of equally sized images (B, 3, H, W) on its device.
+
+    Non-overlapping s x s patches are taken from the (centred) usable area of
+    the whole image; `(image_size // s) ** 2` of them are drawn without
+    replacement in random order and pasted row-major into an image_size canvas.
+    """
+    if s == image_size:
+        return center_crop(x, image_size)
+    b, c, h, w = x.shape
+    rows, cols = h // s, w // s
+    top, left = (h - rows * s) // 2, (w - cols * s) // 2
+    g = image_size // s
+    need = g * g
+    if rows * cols < need:
+        x = center_crop(x, image_size)
+        rows = cols = g
+        top = left = 0
+    area = x[:, :, top:top + rows * s, left:left + cols * s]
+    patches = area.reshape(b, c, rows, s, cols, s).permute(0, 2, 4, 1, 3, 5).reshape(b, rows * cols, c, s, s)
+    idx = torch.as_tensor(np.stack([r.permutation(rows * cols)[:need] for r in rngs]), device=x.device)
+    picked = patches[torch.arange(b, device=x.device)[:, None], idx]  # (B, need, c, s, s)
+    return picked.reshape(b, g, g, c, s, s).permute(0, 3, 1, 4, 2, 5).reshape(b, c, image_size, image_size)
+
+
+def stable_int(text: str) -> int:
+    return int.from_bytes(hashlib.sha256(text.encode()).digest()[:8], "big")
+
+
+# ------------------------------------------------------------------------- model
 class SFLDModel(nn.Module):
     def __init__(self, config: SFLDConfig):
         super().__init__()
         self.config = config
         self.encoder = CLIPVisionModel.from_pretrained(config.model_dir, local_files_only=True)
-        for p in self.encoder.parameters():
-            p.requires_grad_(False)
+        self.encoder.requires_grad_(False)
+        self.encoder.eval()
         hidden = self.encoder.config.hidden_size
         self.heads = nn.ModuleDict({str(s): nn.Linear(hidden, 1) for s in config.patch_sizes})
-        self.processor = CLIPImageProcessor.from_pretrained(config.model_dir, local_files_only=True)
+        self.register_buffer("mean", torch.tensor(CLIP_MEAN).view(1, 3, 1, 1), persistent=False)
+        self.register_buffer("std", torch.tensor(CLIP_STD).view(1, 3, 1, 1), persistent=False)
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        self.encoder.eval()  # frozen backbone always in eval mode
+        return self
 
     @torch.no_grad()
-    def encode_images(self, images: list[Image.Image], device: torch.device) -> torch.Tensor:
-        inputs = self.processor(images=images, return_tensors="pt")
-        pixel_values = inputs["pixel_values"].to(device)
-        return self.encoder(pixel_values=pixel_values).pooler_output
-
-    def logits_for_images(self, images: list[Image.Image], patch_size: int, device: torch.device, n_views: int = 1, seed: int = 0) -> torch.Tensor:
-        view_logits = []
-        for view in range(n_views):
-            shuffled = [patch_shuffle(img, patch_size, self.config.image_size, random.Random(seed + view * 100000 + i))
-                        for i, img in enumerate(images)]
-            feats = self.encode_images(shuffled, device)
-            view_logits.append(self.heads[str(patch_size)](feats).squeeze(1))
-        return torch.stack(view_logits, dim=0).mean(dim=0)
-
-    def ensemble_logits(self, images: list[Image.Image], device: torch.device, n_views: int, seed: int = 0) -> tuple[torch.Tensor, dict[int, torch.Tensor]]:
-        per_size = {}
-        for s in self.config.patch_sizes:
-            views = 1 if s == self.config.image_size else n_views
-            per_size[s] = self.logits_for_images(images, s, device, views, seed + s)
-        return torch.stack(list(per_size.values()), dim=0).mean(dim=0), per_size
+    def encode(self, views_uint8: torch.Tensor) -> torch.Tensor:
+        x = (views_uint8.float() / 255.0 - self.mean) / self.std
+        return self.encoder(pixel_values=x).pooler_output.float()
 
 
-def set_seed(seed: int) -> None:
+def setup_torch(seed: int) -> torch.device:
     random.seed(seed)
+    np.random.seed(seed % (2**32))
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def train(config: SFLDConfig, train_manifest: str, val_manifest: str | None, out_dir: str) -> Path:
-    set_seed(config.seed)
+# ------------------------------------------------------------------------- train
+def train(config: SFLDConfig, train_manifest: str, out_dir: str) -> Path:
+    device = setup_torch(config.seed)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    rows = read_manifest(train_manifest)
+    if config.max_train_samples is not None:
+        rows = balanced_prefix(rows, config.max_train_samples)
+    labels = torch.tensor([float(r["label"]) for r in rows])
+    print(f"training on {len(rows)} images ({int(labels.sum())} fake) from {train_manifest}", flush=True)
+    images = [load_rgb(r["path"]) for r in tqdm(rows, desc="load train images", mininterval=30)]
+
     model = SFLDModel(config).to(device)
-    model.encoder.eval()
     opt = torch.optim.AdamW(model.heads.parameters(), lr=config.lr, weight_decay=config.weight_decay)
     loss_fn = nn.BCEWithLogitsLoss()
-    loader = DataLoader(ManifestDataset(train_manifest, config.max_train_samples), batch_size=config.batch_size,
-                        shuffle=True, num_workers=2, collate_fn=collate_pil)
+    gen = torch.Generator().manual_seed(config.seed)
     history = []
     for epoch in range(config.epochs):
         model.train()
-        model.encoder.eval()
+        order = torch.randperm(len(rows), generator=gen).tolist()
+        aug_rng = random.Random(stable_int(f"aug|{config.seed}|{epoch}"))
         losses = []
-        for batch in tqdm(loader, desc=f"train epoch {epoch + 1}/{config.epochs}"):
-            labels = batch["labels"].to(device)
-            opt.zero_grad(set_to_none=True)
+        for start in tqdm(range(0, len(order), config.batch_size), desc=f"epoch {epoch + 1}/{config.epochs}", mininterval=30):
+            idx = order[start:start + config.batch_size]
+            batch = [degrade(images[i], config, aug_rng) for i in idx]
+            y = labels[idx].to(device)
             loss = 0.0
-            for s in config.patch_sizes:
-                logits = model.logits_for_images(batch["images"], s, device, n_views=1, seed=config.seed + epoch * 1000 + s)
-                loss = loss + loss_fn(logits, labels)
+            for group in group_by_size(list(range(len(batch))), [b.size for b in batch]):
+                x = torch.stack([to_uint8(batch[j]) for j in group]).to(device)
+                yy = y[group]
+                for s in config.patch_sizes:
+                    rngs = [np.random.default_rng([config.seed, epoch, s, idx[j]]) for j in group]
+                    feats = model.encode(patch_shuffle(x, s, rngs, config.image_size))
+                    loss = loss + loss_fn(model.heads[str(s)](feats).squeeze(1), yy) * (len(group) / len(batch))
             loss = loss / len(config.patch_sizes)
+            opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-            losses.append(float(loss.detach().cpu()))
+            losses.append(float(loss.detach()))
         history.append({"epoch": epoch + 1, "loss": sum(losses) / max(1, len(losses))})
-    ckpt = {
-        "config": config.__dict__ | {"patch_sizes": list(config.patch_sizes)},
-        "heads": model.heads.state_dict(),
-        "history": history,
-    }
+        print(history[-1], flush=True)
+    cfg = dict(config.__dict__)
+    cfg["patch_sizes"] = list(config.patch_sizes)
+    ckpt = {"config": cfg, "heads": model.heads.state_dict(), "history": history,
+            "train_manifest": str(train_manifest), "n_train": len(rows)}
     path = out / "sfld_heads.pt"
     torch.save(ckpt, path)
     (out / "train_history.json").write_text(json.dumps(history, indent=2))
     return path
 
 
-def load_model(checkpoint: str | Path, model_dir: str | None = None) -> SFLDModel:
+def group_by_size(indices: list[int], sizes: list[tuple[int, int]]) -> list[list[int]]:
+    groups: dict[tuple[int, int], list[int]] = {}
+    for i in indices:
+        groups.setdefault(sizes[i], []).append(i)
+    return list(groups.values())
+
+
+def load_heads(checkpoint: str | Path) -> tuple[dict, dict[str, tuple[np.ndarray, float]]]:
     ckpt = torch.load(checkpoint, map_location="cpu")
-    cfg_dict = dict(ckpt["config"])
-    cfg_dict["patch_sizes"] = tuple(cfg_dict["patch_sizes"])
-    if model_dir:
-        cfg_dict["model_dir"] = model_dir
-    config = SFLDConfig(**cfg_dict)
-    model = SFLDModel(config)
-    model.heads.load_state_dict(ckpt["heads"])
-    model.eval()
-    return model
+    heads = {}
+    for s in ckpt["config"]["patch_sizes"]:
+        w = ckpt["heads"][f"{s}.weight"].float().numpy().reshape(-1)
+        b = float(ckpt["heads"][f"{s}.bias"].float().numpy().reshape(-1)[0])
+        heads[str(s)] = (w, b)
+    return ckpt["config"], heads
 
 
-def predict(checkpoint: str, manifest: str, out_csv: str, model_dir: str | None = None,
-            n_views: int | None = None, batch_size: int | None = None, max_samples: int | None = None) -> Path:
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = load_model(checkpoint, model_dir).to(device)
-    config = model.config
-    n_views = n_views if n_views is not None else config.n_views
-    batch_size = batch_size if batch_size is not None else config.batch_size
-    out_path = Path(out_csv)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["path", "label", "source", "class", "logit", "prob"] + [f"logit_{s}" for s in config.patch_sizes]
+# ----------------------------------------------------------------------- predict
+def read_input_dir(input_dir: str | Path) -> tuple[list[str], list[Path]]:
+    """An evaluation input set: `ids.csv` (column `id`) and `images/<id>.jpg`."""
+    root = Path(input_dir)
+    ids = [r["id"] for r in read_manifest(root / "ids.csv")]
+    ext = ".jpg" if not ids or (root / "images" / f"{ids[0]}.jpg").exists() else ".png"
+    return ids, [root / "images" / f"{i}{ext}" for i in ids]
 
-    completed_paths: set[str] = set()
-    append = False
-    if out_path.exists() and out_path.stat().st_size > 0:
-        with out_path.open(newline="") as f:
-            reader = csv.DictReader(f)
-            if reader.fieldnames == fieldnames:
-                completed_paths = {row["path"] for row in reader if row.get("path")}
-                append = bool(completed_paths)
-            elif reader.fieldnames is not None:
-                raise ValueError(
-                    f"Cannot resume {out_path}: existing columns {reader.fieldnames} "
-                    f"do not match expected columns {fieldnames}"
-                )
-        if completed_paths:
-            print(f"resuming prediction: found {len(completed_paths)} completed rows in {out_path}")
 
-    dataset = ManifestDataset(manifest, max_samples, exclude_paths=completed_paths)
-    if len(dataset) == 0:
-        print(f"prediction already complete for {manifest}")
-        return out_path
+@torch.no_grad()
+def extract_features(ids: list[str], paths: list[Path], patch_sizes: tuple[int, ...], n_views: int,
+                     seed: int, model_dir: str, batch_size: int = 64, image_size: int = 224) -> dict[str, np.ndarray]:
+    """Per image: f(224 view), mean of f over n_views shuffled views per shuffled
+    patch size (key str(s)), and the first shuffled view alone (key f"{s}_v0")."""
+    device = setup_torch(seed)
+    model = SFLDModel(SFLDConfig(model_dir=model_dir, patch_sizes=tuple(patch_sizes))).to(device)
+    keys = [str(s) for s in patch_sizes] + [f"{s}_v0" for s in patch_sizes if s != image_size]
+    feats = {k: np.zeros((len(ids), model.encoder.config.hidden_size), dtype=np.float32) for k in keys}
+    for start in tqdm(range(0, len(ids), batch_size), desc="extract features", mininterval=30):
+        sl = list(range(start, min(start + batch_size, len(ids))))
+        imgs = [load_rgb(paths[i]) for i in sl]
+        for group in group_by_size(list(range(len(sl))), [im.size for im in imgs]):
+            rows = [sl[j] for j in group]
+            x = torch.stack([to_uint8(imgs[j]) for j in group]).to(device)
+            for s in patch_sizes:
+                if s == image_size:
+                    feats[str(s)][rows] = model.encode(center_crop(x, image_size)).cpu().numpy()
+                    continue
+                acc = None
+                for v in range(n_views):
+                    rngs = [np.random.default_rng([seed, v, s, stable_int(ids[r])]) for r in rows]
+                    f = model.encode(patch_shuffle(x, s, rngs, image_size))
+                    if v == 0:
+                        feats[f"{s}_v0"][rows] = f.cpu().numpy()
+                    acc = f if acc is None else acc + f
+                feats[str(s)][rows] = (acc / n_views).cpu().numpy()
+    return feats
 
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False,
-                        num_workers=2, collate_fn=collate_pil)
-    mode = "a" if append else "w"
-    with out_path.open(mode, newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not append:
-            writer.writeheader()
-        with torch.no_grad():
-            for batch_idx, batch in enumerate(tqdm(loader, desc="predict")):
-                logits, per_size = model.ensemble_logits(
-                    batch["images"],
-                    device,
-                    n_views=n_views,
-                    seed=config.seed + (batch_idx + len(completed_paths) // batch_size) * 10000,
-                )
-                probs = torch.sigmoid(logits)
-                for i, path in enumerate(batch["paths"]):
-                    row = {
-                        "path": path,
-                        "label": int(batch["labels"][i].item()),
-                        "source": batch["sources"][i],
-                        "class": batch["classes"][i],
-                        "logit": float(logits[i].cpu()),
-                        "prob": float(probs[i].cpu()),
-                    }
-                    for s, vals in per_size.items():
-                        row[f"logit_{s}"] = float(vals[i].cpu())
-                    writer.writerow(row)
-                f.flush()
-    return out_path
+
+def features_cached(cache: str | Path | None, ids, paths, patch_sizes, n_views, seed, model_dir, batch_size):
+    """Features for n_views shuffled views, from `cache` when it holds the same
+    images / seed / patch sizes.  A cache with more views also serves n_views=1
+    (its first view is stored separately)."""
+    meta = {"ids_sha": hashlib.sha256("\n".join(ids).encode()).hexdigest(), "n_views": n_views,
+            "seed": seed, "patch_sizes": list(patch_sizes)}
+    if cache and Path(cache).exists():
+        data = np.load(cache, allow_pickle=False)
+        cached = json.loads(str(data["meta"]))
+        same = all(cached[k] == meta[k] for k in ("ids_sha", "seed", "patch_sizes"))
+        if same and (cached["n_views"] == n_views or n_views == 1):
+            print(f"using cached features {cache} ({cached['n_views']} views)", flush=True)
+            return {k: data[k] for k in data.files if k != "meta"}
+    feats = extract_features(ids, paths, tuple(patch_sizes), n_views, seed, model_dir, batch_size)
+    if cache:
+        Path(cache).parent.mkdir(parents=True, exist_ok=True)
+        tmp = Path(str(cache) + ".tmp.npz")
+        np.savez(tmp, meta=json.dumps(meta), **feats)
+        tmp.replace(cache)
+    return feats
+
+
+def head_logits(feats: dict[str, np.ndarray], heads: dict[str, tuple[np.ndarray, float]],
+                one_view: bool = False, image_size: int = 224) -> dict[str, np.ndarray]:
+    out = {}
+    for s, (w, b) in heads.items():
+        key = f"{s}_v0" if one_view and int(s) != image_size else s
+        out[s] = feats[key].astype(np.float64) @ w.astype(np.float64) + b
+    return out
+
+
+def predict(checkpoint: str, input_dir: str, out_csv: str, model_dir: str | None = None,
+            n_views: int | None = None, batch_size: int = 64, features_cache: str | None = None,
+            seed: int | None = None) -> Path:
+    cfg, heads = load_heads(checkpoint)
+    n_views = n_views if n_views is not None else cfg["n_views"]
+    seed = seed if seed is not None else cfg["seed"]
+    ids, paths = read_input_dir(input_dir)
+    feats = features_cached(features_cache, ids, paths, cfg["patch_sizes"], max(n_views, 1), seed,
+                            model_dir or cfg["model_dir"], batch_size)
+    per = head_logits(feats, heads, one_view=(n_views == 1))
+    logit = np.mean(np.stack([per[str(s)] for s in cfg["patch_sizes"]]), axis=0)
+    prob = 1.0 / (1.0 + np.exp(-logit))
+    out = Path(out_csv)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "prob", "logit"] + [f"logit_{s}" for s in cfg["patch_sizes"]])
+        for i, id_ in enumerate(ids):
+            w.writerow([id_, f"{prob[i]:.12g}", f"{logit[i]:.6f}"] + [f"{per[str(s)][i]:.6f}" for s in cfg["patch_sizes"]])
+    print(f"wrote {out} ({len(ids)} rows)", flush=True)
+    return out

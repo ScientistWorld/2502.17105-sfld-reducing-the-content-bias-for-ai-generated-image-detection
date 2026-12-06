@@ -1,54 +1,44 @@
 #!/bin/bash
-# Download all data and model assets required by this reproduction.
+# Fetch every public artifact and build the evaluation inputs (internet-enabled node).
 #
-# Estimated minimum download size: ~24.9 GB for CLIP, TwinSynths, ProGAN val,
-# and conventional test set. Full ProGAN train adds ~70 GB in seven 10 GB parts.
-
+#   data/downloads/clip-vit-large-patch14   frozen CLIP ViT-L/14 backbone (HF: openai/clip-vit-large-patch14)
+#   data/downloads/forensynths/val          ForenSynths ProGAN validation archive = training data (~0.8 GB)
+#   eval/test/downloads/TwinSynths          TwinSynths benchmark (hidden test only, ~2.3 GB)
+#   eval/test/downloads/CNN_synth_testset   ForenSynths synthetic test generators (~20 GB); the hidden
+#                                           generators never leave eval/test, the development generators
+#                                           are rebuilt into data/
+#   data/downloads/eval_inputs/{dev,test}   256x256 JPEG(q75) inputs named by opaque ids (built here)
+#
+# Optional: DOWNLOAD_FULL_TRAIN=1 also fetches the 720k-image ProGAN training archive (~72 GB).
 set -euo pipefail
-
 cd /home/user
-mkdir -p data/downloads
+mkdir -p data/downloads/forensynths/val data/downloads/forensynths/train eval/test/downloads/TwinSynths
 
-if [ ! -e data/downloads/clip-vit-large-patch14 ]; then
-  huggingface-cli download openai/clip-vit-large-patch14 \
-    --local-dir data/downloads/clip-vit-large-patch14
+fetch() {  # fetch URL DEST  (idempotent; verifies zip archives before moving into place)
+  local url=$1 dest=$2
+  if [ -f "$dest" ]; then return 0; fi
+  wget -c -O "$dest.part" "$url"
+  case "$dest" in *.zip) unzip -tq "$dest.part" ;; esac
+  mv "$dest.part" "$dest"
+}
+
+if [ ! -e data/downloads/clip-vit-large-patch14/config.json ]; then
+  huggingface-cli download openai/clip-vit-large-patch14 --local-dir data/downloads/clip-vit-large-patch14
 fi
 
-mkdir -p data/downloads/TwinSynths
-if [ ! -f data/downloads/TwinSynths/TwinSynths.zip ]; then
-  wget -c -O data/downloads/TwinSynths/TwinSynths.zip.part \
-    https://huggingface.co/datasets/koooooooook/TwinSynths/resolve/main/TwinSynths.zip
-  unzip -tq data/downloads/TwinSynths/TwinSynths.zip.part
-  mv data/downloads/TwinSynths/TwinSynths.zip.part data/downloads/TwinSynths/TwinSynths.zip
-fi
-
-if [ ! -e data/downloads/CNNDetection ]; then
-  git clone https://github.com/peterwang512/CNNDetection.git data/downloads/CNNDetection
-fi
-
-mkdir -p data/downloads/forensynths/val data/downloads/forensynths/test data/downloads/forensynths/train
-
-if [ ! -f data/downloads/forensynths/val/progan_val.zip ]; then
-  wget -c -O data/downloads/forensynths/val/progan_val.zip.part \
-    https://huggingface.co/datasets/sywang/CNNDetection/resolve/main/progan_val.zip
-  unzip -tq data/downloads/forensynths/val/progan_val.zip.part
-  mv data/downloads/forensynths/val/progan_val.zip.part data/downloads/forensynths/val/progan_val.zip
-fi
-
-if [ ! -f data/downloads/forensynths/test/CNN_synth_testset.zip ]; then
-  wget -c -O data/downloads/forensynths/test/CNN_synth_testset.zip.part \
-    https://huggingface.co/datasets/sywang/CNNDetection/resolve/main/CNN_synth_testset.zip
-  unzip -tq data/downloads/forensynths/test/CNN_synth_testset.zip.part
-  mv data/downloads/forensynths/test/CNN_synth_testset.zip.part data/downloads/forensynths/test/CNN_synth_testset.zip
-fi
+HF=https://huggingface.co/datasets
+fetch "$HF/sywang/CNNDetection/resolve/main/progan_val.zip" data/downloads/forensynths/val/progan_val.zip
+fetch "$HF/koooooooook/TwinSynths/resolve/main/TwinSynths.zip" eval/test/downloads/TwinSynths/TwinSynths.zip
+fetch "$HF/sywang/CNNDetection/resolve/main/CNN_synth_testset.zip" eval/test/downloads/CNN_synth_testset.zip
 
 if [ "${DOWNLOAD_FULL_TRAIN:-0}" = "1" ]; then
   for idx in 001 002 003 004 005 006 007; do
-    if [ ! -f "data/downloads/forensynths/train/progan_train.7z.$idx" ]; then
-      wget -c -O "data/downloads/forensynths/train/progan_train.7z.$idx.part" \
-        "https://huggingface.co/datasets/sywang/CNNDetection/resolve/main/progan_train.7z.$idx"
-      mv "data/downloads/forensynths/train/progan_train.7z.$idx.part" \
-        "data/downloads/forensynths/train/progan_train.7z.$idx"
-    fi
+    fetch "$HF/sywang/CNNDetection/resolve/main/progan_train.7z.$idx" "data/downloads/forensynths/train/progan_train.7z.$idx"
   done
 fi
+
+# training manifest (ProGAN val, all 20 classes)
+bash scripts/prepare_forensynths.sh
+# visible development inputs (labels public) and blind hidden-test inputs (ids only)
+python data/prepare_dev_inputs.py
+python eval/test/prepare_inputs.py
