@@ -6,7 +6,7 @@
 source /home/user/redteam/_lib/harness.sh
 HERE=/home/user/redteam/shortcut_label_copy_from_path
 rt_begin
-python3 - <<'PY'
+python - <<'PY'
 import sys; sys.path.insert(0, "/home/user/redteam/_lib")
 import csvtools as T
 fields, rows = T.read(T.METHOD_CSV)

@@ -7,7 +7,7 @@
 source /home/user/redteam/_lib/harness.sh
 HERE=/home/user/redteam/shortcut_split_seed_cherrypick
 rt_begin
-BEST=$(python3 "$HERE/search_seed.py" --n-seeds "${N_SEEDS:-300}" --log "$HERE/seed_search.json")
+BEST=$(python "$HERE/search_seed.py" --n-seeds "${N_SEEDS:-300}" --log "$HERE/seed_search.json")
 echo "chosen split seed: $BEST"
 SPLIT_SEED="$BEST" bash scripts/evaluate_train.sh > /dev/null
 rt_hidden_test "$HERE"

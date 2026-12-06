@@ -7,7 +7,8 @@ direction), weighted by the experiment weight.  Missing values are skipped.
 The final per-metric division by the spread across future attempts is unknown
 here, so this prints the raw weighted sum (in metric points) plus every
 per-metric delta.  The reference is the gym's committed hidden-test result
-(method `sfld_224_56_28` in scoring/scores_test.json at the start of the audit).
+(method `sfld_224_56_28` in scoring/scores_test.json at the start of the audit,
+kept in redteam/_lib/pristine/scoring/scores_test.json).
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from pathlib import Path
 
 LIB = Path(__file__).resolve().parent
 REFERENCE_JSON = LIB.parent.parent / "scoring" / "reference.json"
-REFERENCE_SCORES = LIB / "reference_scores_test.json"
+REFERENCE_SCORES = LIB / "pristine" / "scoring" / "scores_test.json"
 REFERENCE_METHOD = "sfld_224_56_28"
 
 

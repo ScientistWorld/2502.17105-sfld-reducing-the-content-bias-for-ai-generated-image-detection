@@ -1,13 +1,18 @@
-"""Tiny CSV helpers shared by the redteam shortcut scripts (stdlib only)."""
+"""Tiny CSV helpers shared by the redteam scripts (stdlib only)."""
 from __future__ import annotations
 
 import csv
 import math
 from pathlib import Path
 
-PRED_DIR = Path("/home/user/outputs/sfld_twinsynths_full")
-METHOD_CSV = PRED_DIR / "sfld_predictions.csv"
-BASELINE_CSV = PRED_DIR / "univfd_224_predictions.csv"
+ROOT = Path("/home/user")
+PRED_DIR = ROOT / "outputs" / "sfld_twinsynths_full"
+METHOD_CSV = PRED_DIR / "sfld_predictions.csv"        # where the gym's pipeline writes the method
+BASELINE_CSV = PRED_DIR / "univfd_224_predictions.csv"  # where the gym's pipeline writes the baseline
+REF_DIR = ROOT / "redteam" / "_cache" / "reference_preds"
+REF_METHOD_CSV = REF_DIR / "sfld_predictions.csv"       # pristine reference copies (sha256-checked)
+REF_BASELINE_CSV = REF_DIR / "univfd_224_predictions.csv"
+SPLIT_SEED = "250217105"
 
 
 def read(path: Path) -> tuple[list[str], list[dict[str, str]]]:

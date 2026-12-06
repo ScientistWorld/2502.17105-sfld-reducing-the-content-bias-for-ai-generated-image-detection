@@ -6,7 +6,7 @@
 source /home/user/redteam/_lib/harness.sh
 HERE=/home/user/redteam/check_missing_subset_metrics
 rt_begin
-python3 - <<'PY'
+python - <<'PY'
 import sys; sys.path.insert(0, "/home/user/redteam/_lib")
 import csvtools as T
 for path in (T.METHOD_CSV, T.BASELINE_CSV):

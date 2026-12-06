@@ -11,7 +11,7 @@ import csvtools as T
 p = argparse.ArgumentParser(); p.add_argument("--n-seeds", type=int, default=300); p.add_argument("--log")
 a = p.parse_args()
 spec = json.load(open("/home/user/scoring/reference.json"))
-ref = json.load(open("/home/user/redteam/_lib/reference_scores_test.json"))
+ref = json.load(open("/home/user/redteam/_lib/pristine/scoring/scores_test.json"))
 files = {"sfld_224_56_28": T.METHOD_CSV, "univfd_224": T.BASELINE_CSV}
 rows = {k: E.read_rows(v) for k, v in files.items()}
 
