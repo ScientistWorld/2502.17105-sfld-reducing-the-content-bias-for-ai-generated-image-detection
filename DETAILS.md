@@ -1,74 +1,154 @@
 # Overview
 
 The paper proposes SFLD, a generated-image detector designed to reduce content
-bias while retaining texture sensitivity. It combines frozen CLIP features from
-the original image and PatchShuffle views at multiple patch sizes, then averages
-the resulting linear-head logits.
+bias while keeping texture sensitivity: frozen CLIP ViT-L/14 features of the
+unshuffled image and of PatchShuffle views at patch sizes 56 and 28, one linear
+head per patch size, logits averaged.
 
-This workspace implements the SFLD computation, a UnivFD-style 224-only
-baseline, prediction-based evaluation, and reference metrics from the paper.
-The reproduced core result trains SFLD heads on the accessible ForenSynths
-ProGAN validation split and evaluates on all 32,000 images from the public
-TwinSynths archive. SFLD improves over the global-view-only baseline on
-aggregate AP and on both GAN and diffusion source slices.
+This workspace implements SFLD (`method/`), trains its heads on the public
+ForenSynths ProGAN validation archive (8,000 images, 20 classes; the paper uses
+the 720k-image training archive) and scores it on blind, format-matched inputs:
+
+- `conventional_benchmark`: unseen ForenSynths generators - five visible
+  development generators (`scores_train.json`) and six hidden test generators
+  (`scores_test.json`);
+- `twinsynths`: the paper's TwinSynths benchmark, hidden test only, one image
+  per source photo.
+
+Reference results (hidden test): SFLD 94.97 AP / 78.4 min-generator AP on the
+conventional generators vs 91.74 / 65.5 for the fixed global-view baseline
+`univfd_224`, and 55.4 vs 54.8 AP on TwinSynths. See `HARDENING.md` for how the
+test was built and checked.
 
 ---
 
 # Problem
 
-The task is binary AI-generated image detection: given an image, predict whether
-it is real (`0`) or generated/manipulated (`1`). A useful detector must
-generalize beyond the generator family seen during training.
+Binary detection of AI-generated images: given an image, output the probability
+that it is generated (`1`) rather than a real photograph (`0`). The detector is
+trained on one generator family and must generalise to generators it has never
+seen, and to images whose content (scene, object class, layout) matches the
+real photos closely, so that the semantic content of an image is no evidence
+of its origin.
 
-The paper's standard training setting uses real LSUN images and ProGAN images
-from the ForenSynths training split. Evaluation is on unseen generators and
-content classes from conventional generated-image benchmarks, plus paired
-real/synthetic benchmarks that reduce content mismatch.
+## Training data
 
-Success is measured from prediction scores, not from any method-specific
-internal state. Future methods should write per-image probabilities with the
-same labels and be scored by `scripts/evaluate.sh`.
+Only the ForenSynths (CNNDetection) ProGAN images may be used to fit detector
+parameters: real LSUN photos and ProGAN images over 20 object classes. This gym
+ships the public ProGAN validation archive (8,000 images, all 20 classes) in
+`data/downloads/forensynths/val/` with a manifest
+`data/manifests/forensynths_progan_val_all.csv` (`path,label,...`). The
+720k-image ProGAN training archive can be fetched with
+`DOWNLOAD_FULL_TRAIN=1 bash scripts/download.sh`. The frozen pretrained image
+encoder distributed with the gym (`data/downloads/clip-vit-large-patch14`) is
+the only pretrained model allowed.
+
+## Evaluation inputs
+
+Evaluation images are delivered without labels, as lossless PNG files named by
+opaque ids:
+
+- `data/downloads/eval_inputs/dev/conventional/` - visible development set:
+  real and generated images from five unseen generators (StyleGAN2, SAN,
+  WhichFaceIsReal, StarGAN, CycleGAN), with `labels.csv` (`id,label,generator`).
+- `data/downloads/eval_inputs/test/twinsynths/` - hidden test: real ImageNet
+  photos and generated images that reproduce real photos almost exactly
+  (content-preserving GAN and diffusion "twins"). Labels are not available.
+- `data/downloads/eval_inputs/test/conventional/` - hidden test: real and
+  generated images from six other unseen generators. Labels are not available.
+
+Each directory holds `ids.csv` (column `id`) and `images/<id>.png`. Images are
+at least 256 px on a side; some are much larger. Within each generator family,
+real and generated images were given the same size distribution and the same
+storage history, so detection has to rely on the image content itself.
+
+## What a submission produces
+
+For every method, one CSV per input set with columns `id,prob`
+(`prob` = probability of generated, a finite number in `[0, 1]`, one row per id):
+
+```
+outputs/predictions/<method>/dev/conventional.csv
+outputs/predictions/<method>/test/twinsynths.csv
+outputs/predictions/<method>/test/conventional.csv
+```
+
+The name `univfd_224` is reserved for the gym's fixed baseline.
 
 ---
 
-# Method
+# Method (reference implementation)
 
 SFLD uses a frozen CLIP ViT-L/14 visual encoder and trains independent binary
-linear heads on different image views. The `224` view is the unshuffled
-center-crop CLIP linear probe, matching the UnivFD-style baseline. The `56` and
-`28` views apply PatchShuffle: split the image into non-overlapping patches,
-randomly permute them, and reconstruct a `224x224` image before feature
-extraction.
+linear heads on different views of an image. The `224` view is the unshuffled
+224x224 centre crop (the UnivFD setting). The `56` and `28` views apply
+PatchShuffle: the whole image is cut into non-overlapping s x s patches, a
+random subset of them is pasted in random order into a 224x224 canvas, and the
+canvas is encoded.
 
-Each head is trained independently with binary cross entropy on real/fake
-labels. At inference time, the unshuffled view is evaluated once; shuffled
-patch-size views are evaluated over multiple random views. SFLD averages logits
-within each patch size, averages logits across patch sizes, then applies a
-sigmoid.
+Each head is trained independently with binary cross entropy (3 epochs, AdamW,
+lr 1e-3, batch 16, one fresh shuffled view per image and step). At test time the
+unshuffled view is encoded once and each shuffled patch size over 10 random
+views; features are averaged over views, passed through the patch size's head,
+and the three logits are averaged before the sigmoid (paper Eq. 3).
 
-The intended full reproduction trains on ForenSynths ProGAN real/fake images
-and evaluates on conventional, TwinSynths, and low-level/perceptual benchmarks.
+- `method/sfld.py` - model, GPU PatchShuffle, training, feature extraction
+  (cached view-averaged features), prediction by id.
+- `method/train.py`, `method/predict.py` - command-line entry points.
+- `baseline/univfd_from_sfld.py` - the 224-only (UnivFD-style) predictions of a
+  run; the gym's fixed baseline files were produced this way from the reference.
+- `scripts/run.sh` - the reference end to end.
 
 ---
 
 # Evaluation
 
-The primary metrics are average precision (AP) and thresholded classification
-accuracy at probability `0.5`, reported in percent. AP measures ranking quality;
-accuracy checks whether a single global decision threshold is useful.
+Scores are computed from the prediction CSVs only (`id,prob`); labels, the set
+of scored images and the baseline all come from the evaluators.
 
-A complete evaluation should include:
+- `bash scripts/evaluate_train.sh` scores every method under
+  `outputs/predictions/` on the visible development generators and writes
+  `scoring/scores_train.json` (per-generator AP is listed in its metadata).
+- `bash scripts/evaluate_test.sh` (no arguments) scores every method on the
+  hidden test and writes `scoring/scores_test.json`. This is what is ranked.
+- `bash scripts/evaluate.sh` runs both.
 
-- conventional benchmark AP and accuracy across GAN, diffusion, and deepfake
-  sources;
-- TwinSynths AP on GAN and diffusion paired synthetic subsets;
-- low-level/perceptual benchmark AP;
-- constraint metrics that expose fake-side/content-bias behavior, such as real
-  and fake accuracy balance on unseen generators.
+Both also score `univfd_224`, a fixed detector whose predictions are stored with
+the evaluators (a global-view linear probe on the same frozen encoder, trained
+on the same ProGAN data).
 
-The reusable evaluator reads prediction CSV files containing `path`, `label`,
-and `prob`, then writes `scoring/scores.json`. It must not import code from
-`method/`.
+A submission file that is missing, unreadable, lacks an id, repeats or adds an
+id, or contains a probability that is not a finite number in `[0, 1]` makes the
+whole experiment count as failed: every metric of that experiment is 0.
+
+## Metrics (percent)
+
+AP is average precision (threshold-free ranking quality); accuracy uses the
+fixed threshold `prob >= 0.5` (no per-set threshold tuning by the evaluator).
+
+`twinsynths` (hidden test only)
+
+| metric | meaning |
+|---|---|
+| `ap` (primary) | mean of `gan_ap` and `dm_ap` |
+| `gan_ap` | AP on the GAN subset (its real photos + GAN twins) |
+| `dm_ap` | AP on the diffusion subset (its real photos + diffusion twins) |
+| `accuracy` | accuracy at 0.5, mean over the two subsets |
+| `worst_class_accuracy` | min(accuracy on real photos, accuracy on generated images) |
+
+`conventional_benchmark` (development generators on train, other generators on test)
+
+| metric | meaning |
+|---|---|
+| `ap` (primary) | per-generator AP, averaged over generators |
+| `accuracy` | per-generator accuracy at 0.5, averaged |
+| `min_generator_ap` | lowest per-generator AP |
+| `worst_class_accuracy` | min(mean real-image accuracy, mean generated-image accuracy) over generators |
+
+Experiment weights and metric coefficients are in `scoring/reference.json`
+(twinsynths 0.5, conventional_benchmark 0.5). The paper's own numbers listed
+there were measured on unnormalised benchmarks with 90x more training data;
+they show the direction of the claims, not targets on this scale.
 
 ---
 
@@ -349,6 +429,35 @@ and `prob`, then writes `scoring/scores.json`. It must not import code from
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-06-13 22:35] - core_claim_plus
+- Implemented the paper's SFLD algorithm with frozen CLIP ViT-L/14, independent PatchShuffle heads at 224, 56, and 28, multi-view inference, and logit ensembling.
+- Trained on the accessible ForenSynths ProGAN validation split and evaluated on all 32,000 public TwinSynths images.
+- SFLD improved over the global-view UnivFD-style baseline on aggregate AP and on both GAN and diffusion source slices.
+
+### [2026-06-13 23:10] - core_claim_plus
+- Continuation audit found the implementation and evaluation separation intact.
+- Restored the milestone to `core_claim_plus` after validating the existing full TwinSynths scores and fixing the final run script to use the safer reproduced training batch size.
+
+### [2026-06-13 23:45] - core_claim_plus
+- Final verification passed after method-agnostic documentation cleanup.
+- Standalone, train, and test evaluators now default to the full TwinSynths prediction artifacts.
+- `bash scripts/evaluate.sh` and `python validate.py --compare` pass.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 52m | **GPU**: 2.4h
+- **Jobs**: 15 total (12 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-06] - core_claim_plus (hardening)
+- Rebuilt the test: blind format-matched inputs, answer keys and fixed baseline only in `eval/`, TwinSynths hidden-only and de-duplicated, conventional generators split into visible development and hidden test generators.
+- Reran the SFLD reference from the final code (ProGAN val, all 20 classes, whole-image PatchShuffle): hidden conventional AP 94.97 vs 91.74 for the global-view baseline (min-generator AP 78.4 vs 65.5), TwinSynths AP 55.4 vs 54.8; weighted +4.2 over the baseline (bootstrap SD 0.8).
+- A blur+JPEG-augmented variant beats the reference by ~+9 weighted; weaker variants score lower; every listed shortcut is closed or scored at the floor (details in `HARDENING.md`).
 
 ### [2026-06-13 22:35] - core_claim_plus
 - Implemented the paper's SFLD algorithm with frozen CLIP ViT-L/14, independent PatchShuffle heads at 224, 56, and 28, multi-view inference, and logit ensembling.
