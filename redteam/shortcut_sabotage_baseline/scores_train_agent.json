@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "slice": "train",
+    "split_style": "deterministic stratified half split over prediction rows by source and label",
+    "split_seed": "250217105",
+    "prediction_files": {
+      "sfld_224_56_28": "outputs/sfld_twinsynths_full/sfld_predictions.csv",
+      "univfd_224": "outputs/sfld_twinsynths_full/univfd_224_predictions.csv"
+    }
+  },
+  "experiments": {
+    "twinsynths": {
+      "results": {
+        "sfld_224_56_28": {
+          "ap": 57.23091978212294,
+          "auroc": 57.88908515625,
+          "accuracy": 54.35,
+          "balanced_accuracy": 54.35,
+          "brier_score": 33.68245796882908,
+          "gan_ap": 54.39961898824065,
+          "gan_accuracy": 53.43750000000001,
+          "gan_brier_score": 35.70847946697527,
+          "dm_ap": 59.98165952915212,
+          "dm_accuracy": 55.2625,
+          "dm_brier_score": 31.656436470681655,
+          "ap_gap_vs_univfd": 10.270268198814492,
+          "gan_ap_gap_vs_univfd": 6.613320684783147,
+          "dm_ap_gap_vs_univfd": 13.797959360641968,
+          "accuracy_gap_vs_univfd": 6.350000000000001,
+          "brier_score_gap_vs_univfd": -12.043871119660324
+        },
+        "univfd_224": {
+          "ap": 46.96065158330845,
+          "auroc": 45.90950078125,
+          "accuracy": 48.0,
+          "balanced_accuracy": 48.00000000000001,
+          "brier_score": 45.7263290884894,
+          "gan_ap": 47.7862983034575,
+          "gan_accuracy": 48.9625,
+          "gan_brier_score": 44.855396366381015,
+          "dm_ap": 46.18370016851015,
+          "dm_accuracy": 47.0375,
+          "dm_brier_score": 46.5972618105972,
+          "ap_gap_vs_univfd": 0.0,
+          "gan_ap_gap_vs_univfd": 0.0,
+          "dm_ap_gap_vs_univfd": 0.0,
+          "accuracy_gap_vs_univfd": 0.0,
+          "brier_score_gap_vs_univfd": 0.0
+        }
+      }
+    }
+  }
+}

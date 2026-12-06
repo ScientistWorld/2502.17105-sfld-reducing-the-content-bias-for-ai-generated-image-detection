@@ -3,9 +3,9 @@
 fast, numerically equivalent version of `method/sfld.py::predict`.
 
 Why a fast path: the reference inference (21 CLIP ViT-L/14 forwards per image,
-fp32, PIL crop/paste, batch 16) took ~90 GPU-minutes for the 32,000 TwinSynths
+fp32, PIL crop/paste, batch 32) took ~90 GPU-minutes for the 32,000 TwinSynths
 images. This file builds the *same* PatchShuffle views (same Python RNG streams
-`Random(seed + (idx // 16) * 10000 + s + view * 100000 + idx % 16)`, same crop
+`Random(seed + (idx // 32) * 10000 + s + view * 100000 + idx % 32)`, same crop
 boxes, same row-major paste order, same CLIP normalisation), but does the
 crop/paste/normalise on the GPU and lets matmuls use TF32. Every SFLD head is
 linear, so mean-over-views logit == head(mean-over-views feature): per-seed
@@ -56,7 +56,8 @@ ORDER_MANIFEST = CACHE / "ref_order_manifest.csv"
 REF_CKPT = "checkpoints/sfld_forensynths_extended/sfld_heads.pt"
 SHUFFLED = (56, 28)
 SHARD = 2048
-RNG_BS = 16   # prediction batch size of the reference run (RNG streams depend on it)
+RNG_BS = 32   # prediction batch size of the reference run (jobs 9fb89565: 2,048 rows in 64 batches,
+              # 355b60af: 29,952 rows in 936 batches); sfld.predict's RNG streams depend on it
 
 
 def log(*a):
@@ -147,13 +148,32 @@ class Encoder:
         self.std = torch.tensor(m.processor.image_std, device=device).view(1, 3, 1, 1)
         self.device = device
 
+        self.chunk = 128
+        self.oom_waits = 0
+
     @torch.no_grad()
-    def __call__(self, x_u8: torch.Tensor, chunk: int = 192) -> torch.Tensor:
+    def __call__(self, x_u8: torch.Tensor) -> torch.Tensor:
+        # The GPU may be shared with other jobs: on out-of-memory, halve the chunk
+        # (down to 8), then wait and retry. Chunking does not change the features.
         outs = []
-        for j in range(0, x_u8.shape[0], chunk):
-            x = x_u8[j:j + chunk].float().div(255.0)
-            x = (x - self.mean) / self.std
-            outs.append(self.encoder(pixel_values=x).pooler_output.float())
+        j = 0
+        while j < x_u8.shape[0]:
+            try:
+                x = x_u8[j:j + self.chunk].float().div(255.0)
+                x = (x - self.mean) / self.std
+                outs.append(self.encoder(pixel_values=x).pooler_output.float())
+                j += self.chunk
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if self.chunk > 8:
+                    self.chunk //= 2
+                    log(f"OOM: chunk -> {self.chunk}")
+                else:
+                    self.oom_waits += 1
+                    if self.oom_waits > 120:
+                        raise
+                    log("OOM at chunk 8: waiting 30s for GPU memory")
+                    time.sleep(30)
         return torch.cat(outs)
 
 
@@ -168,7 +188,7 @@ def shuffled_views(item, s, device):
 
 
 @torch.no_grad()
-def extract_range(enc, rows, lo, hi, seed, rng_bs, v0, v1, keep_view0, workers=2, step_rows=32, with224=True):
+def extract_range(enc, rows, lo, hi, seed, rng_bs, v0, v1, keep_view0, workers=4, step_rows=32, with224=True):
     ds = ViewDataset(rows, lo, hi, seed, rng_bs, v0, v1)
     dl = DataLoader(ds, batch_size=step_rows, shuffle=False, num_workers=workers, collate_fn=collate)
     f224, m = [], {s: [] for s in SHUFFLED}
@@ -244,7 +264,7 @@ def cmd_verify(a):
             d["clip_forwards_per_sec"] = (hi - lo) * 21 / dt
             result[f"rows_{lo}_{hi}_{mode}"] = d
             log(lo, mode, json.dumps(d))
-    # the gym's own (slow) predict code on one reference batch (16 rows, batch index 0)
+    # the gym's own (slow) predict code on one reference batch (32 rows, batch index 0)
     set_precision("fp32")
     model = sfld.load_model(REF_CKPT, MODEL_DIR).to(device)
     imgs = [Image.open(r["path"]).convert("RGB") for r in rows[:RNG_BS]]

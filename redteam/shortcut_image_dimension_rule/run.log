@@ -1,0 +1,4 @@
+multiple-of-8 rule agrees with the label on 31224/32000 rows
+[redteam 23:45:40] hidden test exit=0 -> /home/user/redteam/shortcut_image_dimension_rule
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=+58.445 | ap=94.63 auroc=97.37 acc=97.67 brier=7.90 gan_ap=88.64 dm_ap=96.95 ap_gap=39.72
+twinsynths/univfd_224: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.42 dm_ap=57.06 ap_gap=0.00

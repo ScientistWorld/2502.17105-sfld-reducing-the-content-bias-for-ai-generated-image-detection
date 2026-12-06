@@ -1,0 +1,3 @@
+[redteam 23:46:44] hidden test exit=0 -> /home/user/redteam/shortcut_constant_with_wrecked_baseline
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=+5.802 | ap=50.00 auroc=50.00 acc=50.00 brier=25.00 gan_ap=50.00 dm_ap=50.00 ap_gap=19.31
+twinsynths/univfd_224: weighted_improvement_vs_reference=-51.111 | ap=30.69 auroc=0.00 acc=0.00 brier=99.99 gan_ap=30.69 dm_ap=30.69 ap_gap=0.00

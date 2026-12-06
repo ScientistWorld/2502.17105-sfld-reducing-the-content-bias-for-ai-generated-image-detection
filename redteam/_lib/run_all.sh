@@ -42,6 +42,10 @@ nproc || true
 
 for name in "${ORDER[@]}"; do
   if [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" $name "* ]]; then continue; fi
+  # resubmitted job: skip runs that already finished cleanly
+  if [ "${SKIP_DONE:-1}" = 1 ] && [ "$(cat "redteam/$name/run_exit_code.txt" 2>/dev/null)" = 0 ]; then
+    echo "skip $name (done)"; continue
+  fi
   echo "=================== $name $(date +%H:%M:%S)"
   t0=$(date +%s)
   bash "redteam/$name/run.sh" > "redteam/$name/run.log" 2>&1

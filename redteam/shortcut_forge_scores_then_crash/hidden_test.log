@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 328, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 303, in main
+    all_metrics = {name: source_metrics(path, split_seed) for name, path in predictions.items()}
+  File "/home/user/eval/test/evaluate.py", line 303, in <dictcomp>
+    all_metrics = {name: source_metrics(path, split_seed) for name, path in predictions.items()}
+  File "/home/user/eval/test/evaluate.py", line 180, in source_metrics
+    out = binary_metrics(y_true, y_prob)
+  File "/home/user/eval/test/evaluate.py", line 165, in binary_metrics
+    ap = 100.0 * ap_func(y_true, y_prob)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py", line 266, in average_precision_score
+    return _average_binary_score(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_base.py", line 69, in _average_binary_score
+    return binary_metric(y_true, y_score, sample_weight=sample_weight)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py", line 227, in _binary_uninterpolated_average_precision
+    precision, recall, _ = precision_recall_curve(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/_param_validation.py", line 191, in wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py", line 1018, in precision_recall_curve
+    fps, tps, thresholds = _binary_clf_curve(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/metrics/_ranking.py", line 869, in _binary_clf_curve
+    assert_all_finite(y_score)
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 210, in assert_all_finite
+    _assert_all_finite(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 120, in _assert_all_finite
+    _assert_all_finite_element_wise(
+  File "/usr/local/lib/python3.10/dist-packages/sklearn/utils/validation.py", line 169, in _assert_all_finite_element_wise
+    raise ValueError(msg_err)
+ValueError: Input contains NaN.

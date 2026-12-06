@@ -101,8 +101,15 @@ rt_hidden_test() {
 }
 
 # Convenience for GPU variants: python helper with the gym's method code.
+# Retried, because the GPU may be shared (all sub-commands resume from cache).
 rt_fast() {
-  python "$RT_LIB/fast_sfld.py" "$@"
+  local n
+  for n in 1 2 3; do
+    python "$RT_LIB/fast_sfld.py" "$@" && return 0
+    rt_log "fast_sfld $1 failed (attempt $n)"
+    sleep 60
+  done
+  return 1
 }
 
 # Score a method CSV twice: (1) as the gym's pipeline leaves it (baseline rebuilt

@@ -1,1 +1,0 @@
-identical to the committed scoring/scores_test.json
