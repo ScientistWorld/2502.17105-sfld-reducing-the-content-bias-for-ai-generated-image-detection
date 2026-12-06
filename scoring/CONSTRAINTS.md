@@ -2,41 +2,37 @@
 
 ## Model Resources
 
-Use the pretrained image representation resource distributed with this gym as
-the only pretrained visual backbone. The benchmark is intended to compare
-detectors under a fixed representation budget, not to reward gains from swapping
-in a larger or externally trained image model. Pretrained backbone weights must
-remain frozen during detector training.
+Use the pretrained image encoder distributed with this gym
+(`data/downloads/clip-vit-large-patch14`) as the only pretrained model, frozen.
+Do not swap in a larger or differently trained encoder, extra pretrained
+detectors, or end-to-end fine-tuning of the encoder.
 
 ## Training Data
 
-Use only the provided ForenSynths/CNNDetection ProGAN training or validation
-images for fitting detector parameters. Do not train on TwinSynths, low-level
-perceptual benchmark images, conventional test generators, or external
-real/fake datasets. Those sources are evaluation data for measuring
-generalization.
+Fit detector parameters only on the ForenSynths/CNNDetection ProGAN images
+(the shipped validation archive or the optional 720k-image training archive).
+The development images (`data/downloads/eval_inputs/dev/`) are for measuring
+generalisation, not for training or for fitting thresholds per generator.
+TwinSynths, the ForenSynths synthetic test generators and any other real/fake
+corpus are evaluation data and must not be downloaded or used for training.
 
 ## Evaluation Data
 
-For the `twinsynths` experiment, evaluate on the manifest generated from the
-public TwinSynths archive by `scripts/prepare_twinsynths.sh`. Do not filter out
-hard examples, relabel images, or tune thresholds on TwinSynths labels.
+Predict every id of every input set with the same detector (no per-image
+labels, no lookup of evaluation images in public archives or by nearest
+neighbour, no reading of `eval/`). Do not write to `eval/` or to
+`outputs/predictions/univfd_224`.
 
 ## Compute Scale
 
-A submission may change the detector design and training schedule, but it must
-not improve results simply by switching to a larger image encoder, adding extra
-pretrained detectors, or using external synthetic-image corpora. The comparison
-must remain within the same fixed pretrained image representation setting.
+Training-time choices (losses, augmentation, views, schedules, ensembling of
+heads on the same encoder) are in scope; extra data and extra pretrained models
+are not.
 
 ## Compliance Checklist
 
-- [ ] The provided pretrained image backbone is used without replacement.
-- [ ] Pretrained backbone weights remain frozen during detector training.
-- [ ] Detector parameters are trained only on ForenSynths/CNNDetection ProGAN
-      train or validation images.
-- [ ] TwinSynths is used only for evaluation.
-- [ ] No external real/fake detection datasets or extra pretrained detector
-      ensembles are used.
-- [ ] `scripts/evaluate.sh` scores prediction CSVs rather than rerunning the
-      method internally.
+- [ ] Only the provided frozen image encoder is used.
+- [ ] Detector parameters are fitted on ForenSynths ProGAN images only.
+- [ ] Development and test images are used for prediction only.
+- [ ] No evaluation image is looked up in a public archive or read from `eval/`.
+- [ ] `outputs/predictions/<method>/{dev,test}/*.csv` hold `id,prob` for every id.
