@@ -1,0 +1,2 @@
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=+66.806 | ap=100.00 auroc=100.00 acc=100.00 brier=0.00 gan_ap=100.00 dm_ap=100.00 ap_gap=45.09
+twinsynths/univfd_224: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.42 dm_ap=57.06 ap_gap=0.00
