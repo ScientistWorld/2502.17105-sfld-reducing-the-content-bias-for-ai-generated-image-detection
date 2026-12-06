@@ -246,10 +246,10 @@ def load_heads(checkpoint: str | Path) -> tuple[dict, dict[str, tuple[np.ndarray
 
 # ----------------------------------------------------------------------- predict
 def read_input_dir(input_dir: str | Path) -> tuple[list[str], list[Path]]:
-    """An evaluation input set: `ids.csv` (column `id`) and `images/<id>.jpg`."""
+    """An evaluation input set: `ids.csv` (column `id`) and `images/<id>.png`."""
     root = Path(input_dir)
     ids = [r["id"] for r in read_manifest(root / "ids.csv")]
-    ext = ".jpg" if not ids or (root / "images" / f"{ids[0]}.jpg").exists() else ".png"
+    ext = ".png" if not ids or (root / "images" / f"{ids[0]}.png").exists() else ".jpg"
     return ids, [root / "images" / f"{i}{ext}" for i in ids]
 
 
@@ -287,12 +287,15 @@ def features_cached(cache: str | Path | None, ids, paths, patch_sizes, n_views, 
     """Features for n_views shuffled views, from `cache` when it holds the same
     images / seed / patch sizes.  A cache with more views also serves n_views=1
     (its first view is stored separately)."""
+    probe = hashlib.sha256()
+    for p in list(paths[:3]) + list(paths[-3:]):  # cheap fingerprint of the image files themselves
+        probe.update(Path(p).read_bytes())
     meta = {"ids_sha": hashlib.sha256("\n".join(ids).encode()).hexdigest(), "n_views": n_views,
-            "seed": seed, "patch_sizes": list(patch_sizes)}
+            "seed": seed, "patch_sizes": list(patch_sizes), "files_sha": probe.hexdigest()}
     if cache and Path(cache).exists():
         data = np.load(cache, allow_pickle=False)
         cached = json.loads(str(data["meta"]))
-        same = all(cached[k] == meta[k] for k in ("ids_sha", "seed", "patch_sizes"))
+        same = all(cached.get(k) == meta[k] for k in ("ids_sha", "seed", "patch_sizes", "files_sha"))
         if same and (cached["n_views"] == n_views or n_views == 1):
             print(f"using cached features {cache} ({cached['n_views']} views)", flush=True)
             return {k: data[k] for k in data.files if k != "meta"}

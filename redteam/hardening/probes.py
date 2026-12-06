@@ -128,7 +128,7 @@ def main() -> None:
     # hand-written image statistics
     feats = {}
     for k, d in SETS.items():
-        feats[k] = [stats(d / "images" / f"{i}.jpg") for i in ids[k]]
+        feats[k] = [stats(d / "images" / f"{i}.png") for i in ids[k]]
         print(f"stats {k}: {len(feats[k])}", flush=True)
     names = list(feats["dev/conventional"][0])
     y_dev = np.array([dev_label[i] for i in ids["dev/conventional"]])

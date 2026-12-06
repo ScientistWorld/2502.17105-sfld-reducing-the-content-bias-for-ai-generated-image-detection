@@ -11,8 +11,8 @@ when its file is missing or unreadable, an id is unknown, duplicated or missing,
 or any prob is not a finite number in [0, 1].
 
 Experiments
-  twinsynths              gan_ap / dm_ap: AP on the real photos plus the GAN /
-                          DM twins; ap = their mean (paper Table 3 "Avg.");
+  twinsynths              gan_ap / dm_ap: AP on the GAN / DM subset (its own real
+                          photos plus its twins); ap = their mean (paper Table 3 "Avg.");
                           accuracy at threshold 0.5 (mean over the two subsets);
                           worst_class_accuracy = min(real accuracy, fake accuracy)
   conventional_benchmark  per-generator AP and accuracy averaged over the hidden
@@ -111,15 +111,15 @@ def score_twinsynths(key: list[dict[str, str]], pred: dict[str, float]) -> dict[
     for r in key:
         groups[r["subset"]][0].append(int(r["label"]))
         groups[r["subset"]][1].append(pred[r["id"]])
-    ry, rp = groups["real"]
     res, accs = {}, []
     for sub in ("gan", "dm"):
+        ry, rp = groups[f"real_{sub}"]
         fy, fp = groups[sub]
         res[f"{sub}_ap"] = average_precision(ry + fy, rp + fp)
         accs.append(acc(ry + fy, rp + fp))
     res["ap"] = (res["gan_ap"] + res["dm_ap"]) / 2.0
     res["accuracy"] = sum(accs) / len(accs)
-    real_acc = acc(ry, rp)
+    real_acc = acc(groups["real_gan"][0] + groups["real_dm"][0], groups["real_gan"][1] + groups["real_dm"][1])
     fake_acc = acc(groups["gan"][0] + groups["dm"][0], groups["gan"][1] + groups["dm"][1])
     res["worst_class_accuracy"] = min(real_acc, fake_acc)
     return res

@@ -3,8 +3,9 @@
 
 Same input format as the hidden test: every image listed in
 data/dev_keys/conventional_dev.csv is cropped to 256x256 at the listed offset
-(a multiple of 8) and re-encoded once as JPEG quality 75, 4:2:0, into
-data/downloads/eval_inputs/dev/conventional/images/<id>.jpg, with ids.csv and a
+(a multiple of 8) and stored as lossless PNG (these generators publish real and
+fake images alike) in data/downloads/eval_inputs/dev/conventional/images/<id>.png,
+with ids.csv and a
 labels.csv (id,label,generator) that the train-side evaluator also reads.
 Only the development generators' files are read from the archive.
 """
@@ -33,7 +34,7 @@ def main() -> None:
     (a.out / "images").mkdir(parents=True, exist_ok=True)
     z = zipfile.ZipFile(a.zip)
     for r in rows:
-        dst = a.out / "images" / f"{r['id']}.jpg"
+        dst = a.out / "images" / f"{r['id']}.png"
         if dst.exists():
             continue
         img = Image.open(io.BytesIO(z.read(r["source_path"])))
@@ -42,7 +43,7 @@ def main() -> None:
             img = img.convert("RGB")
         cx, cy = int(r["crop_x"]), int(r["crop_y"])
         tmp = dst.with_suffix(".part")
-        img.crop((cx, cy, cx + CROP, cy + CROP)).save(tmp, format="JPEG", quality=75, subsampling=2)
+        img.crop((cx, cy, cx + CROP, cy + CROP)).save(tmp, format="PNG")
         tmp.replace(dst)
     rows.sort(key=lambda r: r["id"])
     with (a.out / "ids.csv").open("w", newline="") as f:

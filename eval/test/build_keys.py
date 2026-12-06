@@ -12,18 +12,20 @@ synthetic test set) and writes
 The keys are committed, so this script only has to be rerun if the selection
 rules change.  Selection rules (see HARDENING.md):
 
-* TwinSynths: every ImageNet stem contributes exactly ONE image (its real
-  photo, its GAN twin or its DM twin, chosen by a keyed hash), so the test
-  contains no duplicated real photo and no real/twin pair.  Stems whose real
-  photo is smaller than 256 px on a side are dropped.  The real photos are
-  shared by the GAN and the DM subset, as in the paper.
+* TwinSynths: every ImageNet stem contributes exactly ONE image, chosen by a
+  keyed hash among {real photo for the GAN subset, GAN twin, real photo for the
+  DM subset, DM twin}, so the test contains no duplicated photo and no
+  real/twin pair.  Stems whose real photo is smaller than 256 px are dropped.
 * Conventional generators: hidden generators and visible development
   generators are disjoint; within a hidden generator, paired real/fake images
   (same source photo, frame, scene or segmentation map) are split by pair key so
   only one side of a pair is used; at most 400 images per label and generator.
 * Every selected image is later cropped to 256x256 at an offset that is a
-  multiple of 8 and re-encoded as one JPEG (quality 75, 4:2:0), so file size,
-  dimensions and container format carry no label information.
+  multiple of 8 and stored as lossless PNG.  TwinSynths images are first passed
+  through one JPEG encode (4:2:0) at the quality its subset's fakes were
+  published with (GAN twins q95, DM twins q75), real photos included, so real
+  and fake of a subset share container, size and compression; ForenSynths
+  generators publish real and fake as PNG already.
 """
 from __future__ import annotations
 
@@ -108,16 +110,19 @@ def twinsynths_rows() -> list[dict]:
         if any(s is None or min(s) < CROP for s in sizes.values()):
             dropped += 1
             continue
-        role = ("real", "gan", "dm")[h(SECRET, "twin-role|" + stem) % 3]
-        w, hgt = sizes[role]
+        role = ("real_gan", "gan", "real_dm", "dm")[h(SECRET, "twin-role4|" + stem) % 4]
+        image = "real" if role.startswith("real") else role
+        w, hgt = sizes[image]
         cx, cy = crop_offset(SECRET, f"twin|{stem}|{role}", w, hgt)
         rows.append({
             "id": hid(SECRET, f"twin|{stem}|{role}"),
-            "source_path": paths[role],
-            "label": 0 if role == "real" else 1,
+            "source_path": paths[image],
+            "label": 0 if image == "real" else 1,
             "subset": role,
             "class": stem.split("_", 1)[0],
             "width": w, "height": hgt, "crop_x": cx, "crop_y": cy,
+            # stored like the subset's published fakes: GAN twins JPEG q95, DM twins JPEG q75
+            "jpeg_quality": 95 if role.endswith("gan") else 75,
         })
     print(f"twinsynths: {len(rows)} images from {len(stems)} stems ({dropped} stems dropped, image < {CROP}px)")
     return rows

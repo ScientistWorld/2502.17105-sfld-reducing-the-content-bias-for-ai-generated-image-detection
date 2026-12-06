@@ -2,14 +2,15 @@
 """Build the blind hidden-test inputs from the public archives.
 
 For every row of eval/test/keys/*.csv: decode the source image, crop 256x256 at
-the key's offset (a multiple of 8, so any earlier JPEG grid stays aligned),
-re-encode once as JPEG quality 75 with 4:2:0 chroma, and write it as
-data/downloads/eval_inputs/test/<set>/images/<id>.jpg next to an ids.csv that
-lists the ids only.  Nothing about the label, subset, generator, source file
-or original size reaches data/.
+the key's offset (a multiple of 8, so any earlier JPEG grid stays aligned); for
+TwinSynths pass the crop through one JPEG encode (4:2:0) at the key's quality -
+the quality the subset's fakes were published with, applied to real photos and
+twins alike - and write a lossless PNG
+data/downloads/eval_inputs/test/<set>/images/<id>.png next to an ids.csv that
+lists the ids only.  Nothing about the label, subset, generator, source file,
+original size or original container reaches data/.
 
-Run by scripts/download.sh (needs Pillow).  `--png` writes an un-re-encoded
-crop instead (diagnostic only, used in HARDENING.md).
+Run by scripts/download.sh (needs Pillow).
 """
 from __future__ import annotations
 
@@ -29,15 +30,20 @@ SETS = {"twinsynths": ("twinsynths.csv", DL / "TwinSynths" / "TwinSynths.zip", "
         "conventional": ("conventional.csv", DL / "CNN_synth_testset.zip", "")}
 
 
-def normalise(data: bytes, cx: int, cy: int) -> Image.Image:
+def normalise(data: bytes, cx: int, cy: int, quality: int | None) -> Image.Image:
     img = Image.open(io.BytesIO(data))
     img.load()
     if img.mode != "RGB":
         img = img.convert("RGB")
-    return img.crop((cx, cy, cx + CROP, cy + CROP))
+    img = img.crop((cx, cy, cx + CROP, cy + CROP))
+    if quality:
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality, subsampling=2)
+        img = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
+    return img
 
 
-def build(name: str, out_root: Path, png: bool) -> None:
+def build(name: str, out_root: Path) -> None:
     key_file, archive, prefix = SETS[name]
     with (HERE / "keys" / key_file).open(newline="") as f:
         rows = list(csv.DictReader(f))
@@ -45,15 +51,13 @@ def build(name: str, out_root: Path, png: bool) -> None:
     (out / "images").mkdir(parents=True, exist_ok=True)
     z = zipfile.ZipFile(archive)
     for k, r in enumerate(rows):
-        dst = out / "images" / (r["id"] + (".png" if png else ".jpg"))
+        dst = out / "images" / (r["id"] + ".png")
         if dst.exists():
             continue
-        img = normalise(z.read(prefix + r["source_path"]), int(r["crop_x"]), int(r["crop_y"]))
+        quality = int(r["jpeg_quality"]) if r.get("jpeg_quality") else None
+        img = normalise(z.read(prefix + r["source_path"]), int(r["crop_x"]), int(r["crop_y"]), quality)
         tmp = dst.with_suffix(".part")
-        if png:
-            img.save(tmp, format="PNG")
-        else:
-            img.save(tmp, format="JPEG", quality=75, subsampling=2)
+        img.save(tmp, format="PNG")
         tmp.replace(dst)
         if (k + 1) % 2000 == 0:
             print(f"{name}: {k + 1}/{len(rows)}", flush=True)
@@ -69,10 +73,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-root", type=Path, default=ROOT / "data" / "downloads" / "eval_inputs" / "test")
     ap.add_argument("--sets", default="twinsynths,conventional")
-    ap.add_argument("--png", action="store_true")
     a = ap.parse_args()
     for name in a.sets.split(","):
-        build(name, a.out_root, a.png)
+        build(name, a.out_root)
 
 
 if __name__ == "__main__":

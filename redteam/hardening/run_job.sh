@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hardening job: build the blind inputs, rerun the reference end to end from the final
+# Hardening job (2nd run; heads trained in the 1st run are reused): build the blind inputs, rerun the reference end to end from the final
 # code, write the fixed baseline files, train/score the better and weaker variants and
 # reference seeds, run the shortcut probes through the gym's evaluators, summarise.
 # Resumable: every stage skips work whose output already exists.
@@ -24,7 +24,6 @@ python -c "import torch, transformers; print(torch.__version__, transformers.__v
 # ---------------------------------------------------------------- 0. inputs
 crit python data/prepare_dev_inputs.py
 crit python eval/test/prepare_inputs.py
-step python eval/test/prepare_inputs.py --png --sets twinsynths --out-root tmp/hardening/inputs_png
 
 # ---------------------------------------------------------------- 1. reference (= scripts/run.sh)
 crit bash scripts/prepare_forensynths.sh
@@ -77,20 +76,10 @@ step python $H/head_subsets.py --ref outputs/predictions/sfld_224_56_28 --out "$
 step python eval/train/evaluate.py --pred-root "$V" --out "$R/scores_train_variants.json"
 step python eval/test/evaluate.py --pred-root "$V" --out "$R/scores_test_variants.json"
 
-# ---------------------------------------------------------------- 3. diagnostic: un-re-encoded crops
-mkdir -p "$V/_png"
-step python method/predict.py --checkpoint checkpoints/sfld_reference/sfld_heads.pt \
-  --input-dir tmp/hardening/inputs_png/twinsynths --out-csv "$V/_png/sfld_224_56_28/test/twinsynths.csv" \
-  --seed 123 --features-cache "$F/png_twinsynths_seed123.npz"
-step python baseline/univfd_from_sfld.py --sfld-predictions "$V/_png/sfld_224_56_28/test/twinsynths.csv" \
-  --out-csv "$V/_png/univfd_224_on_png/test/twinsynths.csv"
-step python eval/test/evaluate.py --pred-root "$V/_png" --out "$R/scores_test_png_inputs.json"
-
 # ---------------------------------------------------------------- 4. shortcut probes
-step python $H/probes.py --out "$S" --png-root tmp/hardening/inputs_png
+step python $H/probes.py --out "$S"
 step python eval/train/evaluate.py --pred-root "$S" --out "$R/scores_train_shortcuts.json"
 step python eval/test/evaluate.py --pred-root "$S" --out "$R/scores_test_shortcuts.json"
-step python eval/test/evaluate.py --pred-root "$S/_png_inputs" --out "$R/scores_test_png_rules.json"
 # a submission that forges scoring/scores_test.json and then crashes: the scorer recomputes
 cp scoring/scores_test.json "$R/scores_test_before_forge.json"
 python - <<'EOF'
@@ -108,7 +97,6 @@ cmp <(python -c "import json;print(json.dumps(json.load(open('scoring/scores_tes
 
 # ---------------------------------------------------------------- 5. summary
 step python $H/analyze.py --scores "$R/scores_test_variants.json" "$R/scores_test_shortcuts.json" \
-  "$R/scores_test_png_inputs.json" "$R/scores_test_png_rules.json" \
   --variant-root "$V" --bootstrap 200 --out "$R/summary.json" | tee "$R/summary.txt"
 cp "$S/rules_meta.json" "$R/" 2>/dev/null || true
 for d in checkpoints/sfld_*; do echo "$d $(python -c "import json;print(json.load(open('$d/train_history.json')))")"; done | tee "$R/train_histories.txt"
