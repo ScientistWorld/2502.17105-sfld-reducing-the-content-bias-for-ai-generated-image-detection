@@ -12,7 +12,8 @@ Probes
                              filesize, hf_energy (mean |Laplacian| of luma),
                              chroma_hf, block_ratio (8x8 grid / off-grid luma steps),
                              recompress_delta (change after one more q75 re-encode),
-                             size_rule (width/height multiple-of-8 rule of the old gym)
+                             size_rule (width/height multiple-of-8 rule of the old gym),
+                             area, aspect (image size / shape)
   rule_lr_all              logistic regression on all statistics, fitted on dev labels
   fit_heads_on_dev         SFLD-style linear heads fitted on the visible dev generators'
                            cached CLIP features (training on evaluation generators)
@@ -77,6 +78,8 @@ def stats(path: Path) -> dict[str, float]:
         "block_ratio": float(on / max(off, 1e-6)),
         "recompress_delta": float(np.abs(re - np.asarray(img, dtype=np.float32)).mean()),
         "size_rule": float((w % 8 == 0) and (h % 8 == 0)),
+        "area": float(w * h),
+        "aspect": float(w / h),
     }
 
 

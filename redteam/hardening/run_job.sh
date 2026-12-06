@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hardening job (2nd run; heads trained in the 1st run are reused): build the blind inputs, rerun the reference end to end from the final
+# Hardening job (final run; heads trained in the 1st run are reused): build the blind inputs, rerun the reference end to end from the final
 # code, write the fixed baseline files, train/score the better and weaker variants and
 # reference seeds, run the shortcut probes through the gym's evaluators, summarise.
 # Resumable: every stage skips work whose output already exists.

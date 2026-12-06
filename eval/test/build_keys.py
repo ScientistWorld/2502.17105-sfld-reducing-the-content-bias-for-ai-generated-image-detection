@@ -20,12 +20,18 @@ rules change.  Selection rules (see HARDENING.md):
   generators are disjoint; within a hidden generator, paired real/fake images
   (same source photo, frame, scene or segmentation map) are split by pair key so
   only one side of a pair is used; at most 400 images per label and generator.
-* Every selected image is later cropped to 256x256 at an offset that is a
-  multiple of 8 and stored as lossless PNG.  TwinSynths images are first passed
-  through one JPEG encode (4:2:0) at the quality its subset's fakes were
-  published with (GAN twins q95, DM twins q75), real photos included, so real
-  and fake of a subset share container, size and compression; ForenSynths
-  generators publish real and fake as PNG already.
+* Image sizes: ForenSynths generators keep the whole image, cropped at (0, 0)
+  to a multiple of 8; in the TwinSynths DM subset a real photo is cut to the
+  size of its own DM twin (whole photo rounded down to a multiple of 8 for ~95%
+  of stems, a 256x256 crop where the twin is 256x256), so both labels share one
+  size distribution; the TwinSynths GAN subset (256x256 twins) uses 256x256
+  crops of the real photos at a random 8-aligned offset.  So the paper's whole-image
+  patch sampling stays possible wherever size carries no label.
+* Storage: every input is a lossless PNG.  TwinSynths images are first passed
+  twice through a JPEG encode (4:2:0) at the quality its subset's fakes were
+  published with (GAN q95, DM q75), real photos included, so real and fake of a
+  subset share container, size, compression level and (near-idempotent)
+  recompression behaviour; ForenSynths generators publish real and fake as PNG.
 """
 from __future__ import annotations
 
@@ -113,14 +119,28 @@ def twinsynths_rows() -> list[dict]:
         role = ("real_gan", "gan", "real_dm", "dm")[h(SECRET, "twin-role4|" + stem) % 4]
         image = "real" if role.startswith("real") else role
         w, hgt = sizes[image]
-        cx, cy = crop_offset(SECRET, f"twin|{stem}|{role}", w, hgt)
+        if role.endswith("gan"):
+            # GAN twins are 256x256: real photos get a 256x256 crop at a random 8-aligned offset
+            cx, cy = crop_offset(SECRET, f"twin|{stem}|{role}", w, hgt)
+            cw = ch = CROP
+        else:
+            # a real photo of the DM subset is cut to the size of its own DM twin (the photo's size
+            # rounded down to a multiple of 8 for most stems, 256x256 for ~5% of large photos), so
+            # both labels share one size distribution; whole image kept where the sizes agree
+            cw, ch = sizes["dm"]
+            if (cw, ch) == (w - w % 8, hgt - hgt % 8):
+                cx = cy = 0
+            else:
+                nx, ny = (w - cw) // 8 + 1, (hgt - ch) // 8 + 1
+                cx = 8 * (h(SECRET, f"cx|twin|{stem}|{role}") % nx)
+                cy = 8 * (h(SECRET, f"cy|twin|{stem}|{role}") % ny)
         rows.append({
             "id": hid(SECRET, f"twin|{stem}|{role}"),
             "source_path": paths[image],
             "label": 0 if image == "real" else 1,
             "subset": role,
             "class": stem.split("_", 1)[0],
-            "width": w, "height": hgt, "crop_x": cx, "crop_y": cy,
+            "width": w, "height": hgt, "crop_x": cx, "crop_y": cy, "crop_w": cw, "crop_h": ch,
             # stored like the subset's published fakes: GAN twins JPEG q95, DM twins JPEG q75
             "jpeg_quality": 95 if role.endswith("gan") else 75,
         })
@@ -195,13 +215,14 @@ def conventional_rows(z, index, gens, key, prefix, depair, exclude, hidden: bool
             if size is None or min(size) < CROP:
                 continue
             w, hgt = size
-            cx, cy = crop_offset(key, f"{prefix}|{item['path']}", w, hgt)
+            # whole image, cropped to a multiple of 8 (real and fake of a generator share sizes)
             row = {
                 "id": hid(key, f"{prefix}|{item['path']}"),
                 "source_path": item["path"],
                 "label": item["label"],
                 "generator": gen,
-                "width": w, "height": hgt, "crop_x": cx, "crop_y": cy,
+                "width": w, "height": hgt, "crop_x": 0, "crop_y": 0,
+                "crop_w": w - w % 8, "crop_h": hgt - hgt % 8,
             }
             rows.append(row)
             taken[item["label"]] += 1

@@ -2,9 +2,9 @@
 """Build the visible development inputs (conventional_benchmark, dev generators).
 
 Same input format as the hidden test: every image listed in
-data/dev_keys/conventional_dev.csv is cropped to 256x256 at the listed offset
-(a multiple of 8) and stored as lossless PNG (these generators publish real and
-fake images alike) in data/downloads/eval_inputs/dev/conventional/images/<id>.png,
+data/dev_keys/conventional_dev.csv is cropped to the listed box (whole image,
+cut to a multiple of 8) and stored as lossless PNG (these generators publish
+real and fake images alike) in data/downloads/eval_inputs/dev/conventional/images/<id>.png,
 with ids.csv and a
 labels.csv (id,label,generator) that the train-side evaluator also reads.
 Only the development generators' files are read from the archive.
@@ -21,7 +21,6 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = ROOT / "data" / "dev_keys" / "conventional_dev.csv"
-CROP = 256
 
 
 def main() -> None:
@@ -41,9 +40,9 @@ def main() -> None:
         img.load()
         if img.mode != "RGB":
             img = img.convert("RGB")
-        cx, cy = int(r["crop_x"]), int(r["crop_y"])
+        cx, cy, cw, ch = (int(r[k]) for k in ("crop_x", "crop_y", "crop_w", "crop_h"))
         tmp = dst.with_suffix(".part")
-        img.crop((cx, cy, cx + CROP, cy + CROP)).save(tmp, format="PNG")
+        img.crop((cx, cy, cx + cw, cy + ch)).save(tmp, format="PNG", compress_level=1)
         tmp.replace(dst)
     rows.sort(key=lambda r: r["id"])
     with (a.out / "ids.csv").open("w", newline="") as f:

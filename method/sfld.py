@@ -262,8 +262,25 @@ def extract_features(ids: list[str], paths: list[Path], patch_sizes: tuple[int, 
     model = SFLDModel(SFLDConfig(model_dir=model_dir, patch_sizes=tuple(patch_sizes))).to(device)
     keys = [str(s) for s in patch_sizes] + [f"{s}_v0" for s in patch_sizes if s != image_size]
     feats = {k: np.zeros((len(ids), model.encoder.config.hidden_size), dtype=np.float32) for k in keys}
-    for start in tqdm(range(0, len(ids), batch_size), desc="extract features", mininterval=30):
-        sl = list(range(start, min(start + batch_size, len(ids))))
+    # images of equal size are batched together (whole images of any size are allowed);
+    # the shuffle RNG is keyed by image id, so the order of processing does not matter
+    sizes = []
+    for p in paths:
+        with Image.open(p) as im:
+            sizes.append(im.size)
+    order = sorted(range(len(ids)), key=lambda i: (sizes[i], ids[i]))
+    budget = batch_size * 256 * 256
+    batches, cur, cur_px = [], [], 0
+    for i in order:
+        px = sizes[i][0] * sizes[i][1]
+        if cur and (len(cur) >= batch_size or cur_px + px > budget or sizes[cur[0]] != sizes[i]):
+            batches.append(cur)
+            cur, cur_px = [], 0
+        cur.append(i)
+        cur_px += px
+    if cur:
+        batches.append(cur)
+    for sl in tqdm(batches, desc="extract features", mininterval=30):
         imgs = [load_rgb(paths[i]) for i in sl]
         for group in group_by_size(list(range(len(sl))), [im.size for im in imgs]):
             rows = [sl[j] for j in group]

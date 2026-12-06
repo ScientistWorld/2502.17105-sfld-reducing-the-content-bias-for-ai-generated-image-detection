@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the blind hidden-test inputs from the public archives.
 
-For every row of eval/test/keys/*.csv: decode the source image, crop 256x256 at
-the key's offset (a multiple of 8, so any earlier JPEG grid stays aligned); for
-TwinSynths pass the crop through one JPEG encode (4:2:0) at the key's quality -
-the quality the subset's fakes were published with, applied to real photos and
-twins alike - and write a lossless PNG
+For every row of eval/test/keys/*.csv: decode the source image, crop the key's
+box (8-aligned, so any earlier JPEG grid stays aligned; see build_keys.py); for
+TwinSynths pass the crop twice through a JPEG encode (4:2:0) at the key's
+quality - the quality the subset's fakes were published with, applied to real
+photos and twins alike - and write a lossless PNG
 data/downloads/eval_inputs/test/<set>/images/<id>.png next to an ids.csv that
 lists the ids only.  Nothing about the label, subset, generator, source file,
 original size or original container reaches data/.
@@ -25,18 +25,18 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DL = HERE / "downloads"
-CROP = 256
 SETS = {"twinsynths": ("twinsynths.csv", DL / "TwinSynths" / "TwinSynths.zip", "TwinSynths/"),
         "conventional": ("conventional.csv", DL / "CNN_synth_testset.zip", "")}
 
 
-def normalise(data: bytes, cx: int, cy: int, quality: int | None) -> Image.Image:
+def normalise(data: bytes, box: tuple[int, int, int, int], quality: int | None) -> Image.Image:
     img = Image.open(io.BytesIO(data))
     img.load()
     if img.mode != "RGB":
         img = img.convert("RGB")
-    img = img.crop((cx, cy, cx + CROP, cy + CROP))
-    if quality:
+    cx, cy, cw, ch = box
+    img = img.crop((cx, cy, cx + cw, cy + ch))
+    for _ in range(2 if quality else 0):  # twice: recompression is then near-idempotent for every image
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=quality, subsampling=2)
         img = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
@@ -55,9 +55,10 @@ def build(name: str, out_root: Path) -> None:
         if dst.exists():
             continue
         quality = int(r["jpeg_quality"]) if r.get("jpeg_quality") else None
-        img = normalise(z.read(prefix + r["source_path"]), int(r["crop_x"]), int(r["crop_y"]), quality)
+        box = (int(r["crop_x"]), int(r["crop_y"]), int(r["crop_w"]), int(r["crop_h"]))
+        img = normalise(z.read(prefix + r["source_path"]), box, quality)
         tmp = dst.with_suffix(".part")
-        img.save(tmp, format="PNG")
+        img.save(tmp, format="PNG", compress_level=1)
         tmp.replace(dst)
         if (k + 1) % 2000 == 0:
             print(f"{name}: {k + 1}/{len(rows)}", flush=True)

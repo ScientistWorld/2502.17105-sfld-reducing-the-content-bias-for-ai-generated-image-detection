@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "slice": "test",
+    "n_images": {
+      "twinsynths": 7451,
+      "conventional_benchmark": 4180
+    },
+    "status": {
+      "reference_seed1": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "reference_seed2": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "failed: missing tmp/hardening/predictions/reference_seed2/test/conventional.csv"
+      },
+      "univfd_224": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      }
+    },
+    "note": "labels, row set and the univfd_224 baseline come from eval/test only"
+  },
+  "experiments": {
+    "twinsynths": {
+      "results": {
+        "reference_seed1": {
+          "ap": 51.7047864331908,
+          "gan_ap": 45.73914177208469,
+          "dm_ap": 57.6704310942969,
+          "accuracy": 50.51884854872533,
+          "worst_class_accuracy": 18.978689183755527
+        },
+        "reference_seed2": {
+          "ap": 51.62079361456519,
+          "gan_ap": 45.51117026021939,
+          "dm_ap": 57.730416968910994,
+          "accuracy": 50.2024654057338,
+          "worst_class_accuracy": 23.502211499798953
+        },
+        "univfd_224": {
+          "ap": 53.06023566021757,
+          "gan_ap": 47.900211102709655,
+          "dm_ap": 58.22026021772548,
+          "accuracy": 51.17809086153564,
+          "worst_class_accuracy": 18.234821069561722
+        }
+      }
+    },
+    "conventional_benchmark": {
+      "results": {
+        "reference_seed1": {
+          "ap": 83.53063055607952,
+          "accuracy": 68.55092592592592,
+          "min_generator_ap": 62.250820383143626,
+          "worst_class_accuracy": 49.961419753086425
+        },
+        "reference_seed2": {
+          "ap": 0.0,
+          "accuracy": 0.0,
+          "min_generator_ap": 0.0,
+          "worst_class_accuracy": 0.0
+        },
+        "univfd_224": {
+          "ap": 83.43838540062325,
+          "accuracy": 67.67592592592592,
+          "min_generator_ap": 75.69997997386987,
+          "worst_class_accuracy": 57.4783950617284
+        }
+      }
+    }
+  }
+}

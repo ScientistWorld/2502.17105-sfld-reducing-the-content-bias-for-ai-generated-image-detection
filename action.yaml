@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening job (rerun): rebuild blind inputs with matched compression (TwinSynths GAN subset q95, DM subset q75, separate real pools; ForenSynths generators lossless), reuse trained heads, predict reference/seeds/weaker/aug variants, write fixed baselines, shortcut probes, paired bootstrap summary."
+notes: "Final hardening run: inputs keep whole images where size carries no label (ForenSynths generators, TwinSynths-DM cut to the twin's size), TwinSynths-GAN 256 crops, matched JPEG applied twice; re-extract features, reference/seeds/weaker/aug variants, fixed baselines, shortcut probes, bootstrap summary (trained heads reused)."
