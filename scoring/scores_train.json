@@ -8,18 +8,18 @@
     },
     "per_generator_ap": {
       "sfld_224_56_28": {
-        "cyclegan": 91.04030862504939,
-        "san": 69.24483135934139,
-        "stargan": 93.45078077968762,
-        "stylegan2": 70.62535941071611,
-        "whichfaceisreal": 76.45504983889975
+        "cyclegan": 99.97084837896095,
+        "san": 88.2271830500842,
+        "stargan": 99.9956029040383,
+        "stylegan2": 98.39884248679462,
+        "whichfaceisreal": 98.26801669031798
       },
       "univfd_224": {
-        "cyclegan": 90.25671386199143,
-        "san": 71.24831142215278,
-        "stargan": 94.77978435761416,
-        "stylegan2": 68.68780387017243,
-        "whichfaceisreal": 65.93349527215844
+        "cyclegan": 99.76866755903944,
+        "san": 87.65861585623303,
+        "stargan": 99.98294006305649,
+        "stylegan2": 96.83029849598186,
+        "whichfaceisreal": 96.4504401638625
       }
     }
   },
@@ -27,16 +27,16 @@
     "conventional_benchmark": {
       "results": {
         "sfld_224_56_28": {
-          "ap": 80.16326600273885,
-          "accuracy": 67.92764976958526,
-          "min_generator_ap": 69.24483135934139,
-          "worst_class_accuracy": 55.38410138248848
+          "ap": 96.97209870203919,
+          "accuracy": 85.40645161290323,
+          "min_generator_ap": 88.2271830500842,
+          "worst_class_accuracy": 79.29585253456221
         },
         "univfd_224": {
-          "ap": 78.18122175681785,
-          "accuracy": 69.23306451612902,
-          "min_generator_ap": 65.93349527215844,
-          "worst_class_accuracy": 61.9557603686636
+          "ap": 96.13819242763466,
+          "accuracy": 83.36036866359447,
+          "min_generator_ap": 87.65861585623303,
+          "worst_class_accuracy": 80.28502304147466
         }
       }
     }

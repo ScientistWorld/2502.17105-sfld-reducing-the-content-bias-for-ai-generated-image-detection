@@ -1,0 +1,56 @@
+{
+  "metadata": {
+    "slice": "test",
+    "n_images": {
+      "twinsynths": 7451,
+      "conventional_benchmark": 4180
+    },
+    "status": {
+      "sfld_224_56_28": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "univfd_224": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      }
+    },
+    "note": "labels, row set and the univfd_224 baseline come from eval/test only"
+  },
+  "experiments": {
+    "twinsynths": {
+      "results": {
+        "sfld_224_56_28": {
+          "ap": 53.30787400760035,
+          "gan_ap": 50.15767200754946,
+          "dm_ap": 56.45807600765123,
+          "accuracy": 52.28063060096643,
+          "worst_class_accuracy": 31.127450980392158
+        },
+        "univfd_224": {
+          "ap": 53.86719321215245,
+          "gan_ap": 49.69200902780415,
+          "dm_ap": 58.042377396500754,
+          "accuracy": 52.54941286445684,
+          "worst_class_accuracy": 17.75599128540305
+        }
+      }
+    },
+    "conventional_benchmark": {
+      "results": {
+        "sfld_224_56_28": {
+          "ap": 92.2465894924572,
+          "accuracy": 83.47222222222221,
+          "min_generator_ap": 62.89308919026004,
+          "worst_class_accuracy": 65.68981481481482
+        },
+        "univfd_224": {
+          "ap": 91.80649296820178,
+          "accuracy": 85.22916666666667,
+          "min_generator_ap": 66.41474876966636,
+          "worst_class_accuracy": 77.25462962962963
+        }
+      }
+    }
+  }
+}

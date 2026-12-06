@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "slice": "test",
+    "n_images": {
+      "twinsynths": 7451,
+      "conventional_benchmark": 4180
+    },
+    "status": {
+      "ablation_patchshuffle_28": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "ablation_patchshuffle_56": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "ablation_sfld_224_28": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "ablation_sfld_224_56": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "better_aug_blur_jpeg": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "better_aug_blur_jpeg_seed1": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "reference_seed1": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "reference_seed2": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "univfd_224": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "weaker_less_training": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      },
+      "weaker_one_view": {
+        "twinsynths": "ok",
+        "conventional_benchmark": "ok"
+      }
+    },
+    "note": "labels, row set and the univfd_224 baseline come from eval/test only"
+  },
+  "experiments": {
+    "twinsynths": {
+      "results": {
+        "ablation_patchshuffle_28": {
+          "ap": 51.65455673214347,
+          "gan_ap": 50.51025577602296,
+          "dm_ap": 52.79885768826398,
+          "accuracy": 52.35374064473159,
+          "worst_class_accuracy": 50.29956427015251
+        },
+        "ablation_patchshuffle_56": {
+          "ap": 52.22238747560757,
+          "gan_ap": 49.98708939431069,
+          "dm_ap": 54.457685556904444,
+          "accuracy": 52.242328344865555,
+          "worst_class_accuracy": 43.13725490196079
+        },
+        "ablation_sfld_224_28": {
+          "ap": 53.555685886611656,
+          "gan_ap": 50.18388618984597,
+          "dm_ap": 56.92748558337733,
+          "accuracy": 52.683031250346744,
+          "worst_class_accuracy": 26.443355119825707
+        },
+        "ablation_sfld_224_56": {
+          "ap": 53.6018036181794,
+          "gan_ap": 49.8544828683233,
+          "dm_ap": 57.34912436803551,
+          "accuracy": 52.45576111035618,
+          "worst_class_accuracy": 24.91830065359477
+        },
+        "better_aug_blur_jpeg": {
+          "ap": 61.35179062432124,
+          "gan_ap": 53.23279768042389,
+          "dm_ap": 69.4707835682186,
+          "accuracy": 55.72104285313477,
+          "worst_class_accuracy": 15.958605664488017
+        },
+        "better_aug_blur_jpeg_seed1": {
+          "ap": 61.79431467816058,
+          "gan_ap": 53.1297529355581,
+          "dm_ap": 70.45887642076306,
+          "accuracy": 54.77247119729423,
+          "worst_class_accuracy": 12.009803921568627
+        },
+        "reference_seed1": {
+          "ap": 53.046019150842326,
+          "gan_ap": 49.908042661599666,
+          "dm_ap": 56.18399564008498,
+          "accuracy": 52.63005943190174,
+          "worst_class_accuracy": 22.494553376906318
+        },
+        "reference_seed2": {
+          "ap": 52.987538431046424,
+          "gan_ap": 49.597988735993745,
+          "dm_ap": 56.3770881260991,
+          "accuracy": 52.23959401337754,
+          "worst_class_accuracy": 27.09694989106754
+        },
+        "univfd_224": {
+          "ap": 53.86719321215245,
+          "gan_ap": 49.69200902780415,
+          "dm_ap": 58.042377396500754,
+          "accuracy": 52.54941286445684,
+          "worst_class_accuracy": 17.75599128540305
+        },
+        "weaker_less_training": {
+          "ap": 53.40691753166987,
+          "gan_ap": 48.8063495716671,
+          "dm_ap": 58.00748549167264,
+          "accuracy": 52.98654925060584,
+          "worst_class_accuracy": 29.166666666666668
+        },
+        "weaker_one_view": {
+          "ap": 53.18380671388033,
+          "gan_ap": 50.193346931584294,
+          "dm_ap": 56.17426649617637,
+          "accuracy": 52.46745857325681,
+          "worst_class_accuracy": 31.61764705882353
+        }
+      }
+    },
+    "conventional_benchmark": {
+      "results": {
+        "ablation_patchshuffle_28": {
+          "ap": 88.74565096249962,
+          "accuracy": 77.16203703703704,
+          "min_generator_ap": 55.7284346577829,
+          "worst_class_accuracy": 58.699074074074076
+        },
+        "ablation_patchshuffle_56": {
+          "ap": 91.68659423274316,
+          "accuracy": 79.75,
+          "min_generator_ap": 68.59602278668193,
+          "worst_class_accuracy": 59.7962962962963
+        },
+        "ablation_sfld_224_28": {
+          "ap": 91.76733418246022,
+          "accuracy": 84.85648148148148,
+          "min_generator_ap": 60.02821007096545,
+          "worst_class_accuracy": 69.27314814814815
+        },
+        "ablation_sfld_224_56": {
+          "ap": 92.86311608963906,
+          "accuracy": 84.02083333333333,
+          "min_generator_ap": 67.24895315786581,
+          "worst_class_accuracy": 68.31481481481482
+        },
+        "better_aug_blur_jpeg": {
+          "ap": 92.96744655886056,
+          "accuracy": 80.63888888888889,
+          "min_generator_ap": 69.55567374427173,
+          "worst_class_accuracy": 68.60339506172839
+        },
+        "better_aug_blur_jpeg_seed1": {
+          "ap": 93.69868569164947,
+          "accuracy": 82.71296296296296,
+          "min_generator_ap": 73.47813924001252,
+          "worst_class_accuracy": 73.36265432098766
+        },
+        "reference_seed1": {
+          "ap": 92.50382158714679,
+          "accuracy": 85.5949074074074,
+          "min_generator_ap": 63.84865194024669,
+          "worst_class_accuracy": 71.13425925925925
+        },
+        "reference_seed2": {
+          "ap": 92.2289207018754,
+          "accuracy": 84.1875,
+          "min_generator_ap": 62.24245912380248,
+          "worst_class_accuracy": 67.06944444444444
+        },
+        "univfd_224": {
+          "ap": 91.80649296820178,
+          "accuracy": 85.22916666666667,
+          "min_generator_ap": 66.41474876966636,
+          "worst_class_accuracy": 77.25462962962963
+        },
+        "weaker_less_training": {
+          "ap": 91.56809745333082,
+          "accuracy": 80.5,
+          "min_generator_ap": 66.23470435423717,
+          "worst_class_accuracy": 61.375
+        },
+        "weaker_one_view": {
+          "ap": 92.03759841428189,
+          "accuracy": 83.23148148148148,
+          "min_generator_ap": 62.56115358916643,
+          "worst_class_accuracy": 65.67129629629629
+        }
+      }
+    }
+  }
+}
