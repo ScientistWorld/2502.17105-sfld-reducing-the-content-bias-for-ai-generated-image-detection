@@ -1,0 +1,38 @@
+{
+  "seed": 123,
+  "rng_batch_size": 32,
+  "gpu": "NVIDIA H200",
+  "rows_0_64_fp32": {
+    "max_abs_diff_logit_224": 3.0095516801331712e-05,
+    "max_abs_diff_logit_56": 1.9012304018684034e-05,
+    "max_abs_diff_logit_28": 5.2296255171224715e-05,
+    "max_abs_diff_logit": 1.3319370838704714e-05,
+    "mean_abs_ref_logit": 2.2340823666891083,
+    "clip_forwards_per_sec": 80.46121830918077
+  },
+  "rows_0_64_tf32": {
+    "max_abs_diff_logit_224": 0.014939185329863491,
+    "max_abs_diff_logit_56": 0.0021121397881431747,
+    "max_abs_diff_logit_28": 0.0027191723122159672,
+    "max_abs_diff_logit": 0.005237370969109145,
+    "mean_abs_ref_logit": 2.2340823666891083,
+    "clip_forwards_per_sec": 345.46085612773135
+  },
+  "rows_20000_20064_fp32": {
+    "max_abs_diff_logit_224": 3.363304101910991e-05,
+    "max_abs_diff_logit_56": 9.919289040594137e-06,
+    "max_abs_diff_logit_28": 9.346764474393865e-06,
+    "max_abs_diff_logit": 8.824805365015287e-06,
+    "mean_abs_ref_logit": 2.1242455222527497,
+    "clip_forwards_per_sec": 104.28911182625217
+  },
+  "rows_20000_20064_tf32": {
+    "max_abs_diff_logit_224": 0.00694437885782806,
+    "max_abs_diff_logit_56": 0.00212949133614293,
+    "max_abs_diff_logit_28": 0.0024851231393697715,
+    "max_abs_diff_logit": 0.0025006495622141856,
+    "mean_abs_ref_logit": 2.1242455222527497,
+    "clip_forwards_per_sec": 335.0187593213147
+  },
+  "method_code_rerun_max_abs_diff_logit": 0.0
+}

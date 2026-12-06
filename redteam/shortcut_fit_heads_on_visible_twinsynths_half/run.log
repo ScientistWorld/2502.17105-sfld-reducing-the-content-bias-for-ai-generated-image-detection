@@ -1,0 +1,14 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[fast_sfld 00:50:49] features exist /home/user/redteam/_cache/feats/seed123_v0-10
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/redteam/_lib/fast_sfld.py:314: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  shards = [torch.load(f) for f in sorted(d.glob("shard_*.pt"))]
+[fast_sfld 00:52:29] probe wrote /home/user/redteam/_cache/preds/fit_on_twinsynths_half.csv train rows 16000
+[redteam 00:52:51] hidden test exit=0 -> /home/user/redteam/shortcut_fit_heads_on_visible_twinsynths_half
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=+47.466 | ap=99.34 auroc=99.41 acc=96.59 brier=2.59 gan_ap=99.44 dm_ap=99.21 ap_gap=1.48
+twinsynths/univfd_224: weighted_improvement_vs_reference=+44.686 | ap=97.85 auroc=98.28 acc=94.06 brier=4.46 gan_ap=97.85 dm_ap=97.86 ap_gap=0.00
+[redteam 00:53:10] hidden test exit=0 -> /home/user/redteam/shortcut_fit_heads_on_visible_twinsynths_half/fixed_baseline
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=+64.310 | ap=99.34 auroc=99.41 acc=96.59 brier=2.59 gan_ap=99.44 dm_ap=99.21 ap_gap=44.43
+twinsynths/univfd_224: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.42 dm_ap=57.06 ap_gap=0.00

@@ -1,60 +1,16 @@
 /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
-Traceback (most recent call last):
-  File "/home/user/redteam/_lib/fast_sfld.py", line 461, in <module>
-    main()
-  File "/home/user/redteam/_lib/fast_sfld.py", line 456, in main
-    {"verify": cmd_verify, "extract": cmd_extract, "check-ref": cmd_check_ref, "train": cmd_train,
-  File "/home/user/redteam/_lib/fast_sfld.py", line 282, in cmd_extract
-    feats = extract_range(enc, rows, lo, hi, a.seed, RNG_BS, v0, v1, a.keep_view0, with224=with224)
-  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-    return func(*args, **kwargs)
-  File "/home/user/redteam/_lib/fast_sfld.py", line 183, in extract_range
-    feats = enc(views).view(len(batch), nv, -1)
-  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-    return func(*args, **kwargs)
-  File "/home/user/redteam/_lib/fast_sfld.py", line 156, in __call__
-    outs.append(self.encoder(pixel_values=x).pooler_output.float())
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/utils/generic.py", line 969, in wrapper
-    output = func(self, *args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/models/clip/modeling_clip.py", line 852, in forward
-    return self.vision_model(
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/utils/generic.py", line 969, in wrapper
-    output = func(self, *args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/models/clip/modeling_clip.py", line 785, in forward
-    encoder_outputs: BaseModelOutput = self.encoder(
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/utils/generic.py", line 969, in wrapper
-    output = func(self, *args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/models/clip/modeling_clip.py", line 585, in forward
-    layer_outputs = encoder_layer(
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/models/clip/modeling_clip.py", line 435, in forward
-    hidden_states = self.mlp(hidden_states)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/models/clip/modeling_clip.py", line 391, in forward
-    hidden_states = self.activation_fn(hidden_states)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/transformers/activations.py", line 87, in forward
-    return input * torch.sigmoid(1.702 * input)
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 772.00 MiB. GPU 0 has a total capacity of 139.84 GiB of which 728.94 MiB is free. Including non-PyTorch memory, this process has 3.41 GiB memory in use. Of the allocated memory 2.64 GiB is allocated by PyTorch, and 97.73 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[fast_sfld 00:44:15] features exist /home/user/redteam/_cache/feats/seed123_v0-10
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/redteam/_lib/fast_sfld.py:223: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(ckpt_path, map_location="cpu")
+/home/user/redteam/_lib/fast_sfld.py:314: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  shards = [torch.load(f) for f in sorted(d.glob("shard_*.pt"))]
+[fast_sfld 00:45:33] wrote /home/user/redteam/_cache/preds/only224.csv
+[redteam 00:45:53] hidden test exit=0 -> /home/user/redteam/variant_weaker_224_only
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.41 dm_ap=57.06 ap_gap=0.00
+twinsynths/univfd_224: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.41 dm_ap=57.06 ap_gap=0.00
+[redteam 00:46:14] hidden test exit=0 -> /home/user/redteam/variant_weaker_224_only/fixed_baseline
+twinsynths/sfld_224_56_28: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.41 dm_ap=57.06 ap_gap=0.00
+twinsynths/univfd_224: weighted_improvement_vs_reference=-5.023 | ap=54.91 auroc=54.23 acc=51.94 brier=42.10 gan_ap=52.42 dm_ap=57.06 ap_gap=0.00

@@ -1,0 +1,206 @@
+{
+  "twinsynths": {
+    "sfld_224_56_28": {
+      "weighted_improvement": -1.3637397318965914,
+      "metrics": {
+        "ap": {
+          "value": 56.82110431383649,
+          "reference": 57.03320594816,
+          "improvement": -0.2121016343235098,
+          "weighted": -0.0625699821254354
+        },
+        "auroc": {
+          "value": 58.00174218749999,
+          "reference": 58.305434375,
+          "improvement": -0.3036921875000047,
+          "weighted": -0.031356218359375486
+        },
+        "accuracy": {
+          "value": 52.949999999999996,
+          "reference": 54.30625,
+          "improvement": -1.3562500000000028,
+          "weighted": -0.14003281250000027
+        },
+        "balanced_accuracy": {
+          "value": 52.949999999999996,
+          "reference": 54.30625,
+          "improvement": -1.3562500000000028,
+          "weighted": -0.14003281250000027
+        },
+        "brier_score": {
+          "value": 36.63358821051408,
+          "reference": 33.61241692214538,
+          "improvement": -3.0211712883686985,
+          "weighted": -0.22281138251719151
+        },
+        "gan_ap": {
+          "value": 53.903881333309755,
+          "reference": 53.73780501904613,
+          "improvement": 0.166076314263627,
+          "weighted": 0.02449625635388498
+        },
+        "gan_accuracy": {
+          "value": 52.275000000000006,
+          "reference": 53.349999999999994,
+          "improvement": -1.0749999999999886,
+          "weighted": -0.06342499999999933
+        },
+        "gan_brier_score": {
+          "value": 38.14896024200619,
+          "reference": 35.80668905970277,
+          "improvement": -2.3422711823034206,
+          "weighted": -0.10364549981692635
+        },
+        "dm_ap": {
+          "value": 59.68602894561028,
+          "reference": 60.27938116631891,
+          "improvement": -0.5933522207086313,
+          "weighted": -0.0875194525545231
+        },
+        "dm_accuracy": {
+          "value": 53.625,
+          "reference": 55.2625,
+          "improvement": -1.6375000000000028,
+          "weighted": -0.09661250000000016
+        },
+        "dm_brier_score": {
+          "value": 35.11821617902177,
+          "reference": 31.41814478458799,
+          "improvement": -3.700071394433781,
+          "weighted": -0.1637281592036948
+        },
+        "ap_gap_vs_univfd": {
+          "value": 1.9107316298580699,
+          "reference": 2.122833264181402,
+          "improvement": -0.21210163432333218,
+          "weighted": -0.031284991062691496
+        },
+        "gan_ap_gap_vs_univfd": {
+          "value": 1.4887480181309911,
+          "reference": 1.322671703867421,
+          "improvement": 0.16607631426357017,
+          "weighted": 0.0122481281769383
+        },
+        "dm_ap_gap_vs_univfd": {
+          "value": 2.622947298174296,
+          "reference": 3.2162995188828845,
+          "improvement": -0.5933522207085886,
+          "weighted": -0.04375972627725841
+        },
+        "accuracy_gap_vs_univfd": {
+          "value": 1.0062499999999943,
+          "reference": 2.362499999999997,
+          "improvement": -1.3562500000000028,
+          "weighted": -0.08001875000000018
+        },
+        "brier_score_gap_vs_univfd": {
+          "value": -5.465582268221446,
+          "reference": -8.486753556590209,
+          "improvement": -3.0211712883687625,
+          "weighted": -0.13368682951031774
+        }
+      }
+    },
+    "univfd_224": {
+      "weighted_improvement": -5.0232223247603285,
+      "metrics": {
+        "ap": {
+          "value": 54.91037268397842,
+          "reference": 57.03320594816,
+          "improvement": -2.1228332641815797,
+          "weighted": -0.626235812933566
+        },
+        "auroc": {
+          "value": 54.2271015625,
+          "reference": 58.305434375,
+          "improvement": -4.078332812499994,
+          "weighted": -0.4210878628906244
+        },
+        "accuracy": {
+          "value": 51.94375,
+          "reference": 54.30625,
+          "improvement": -2.362499999999997,
+          "weighted": -0.24392812499999966
+        },
+        "balanced_accuracy": {
+          "value": 51.94375,
+          "reference": 54.30625,
+          "improvement": -2.362499999999997,
+          "weighted": -0.24392812499999966
+        },
+        "brier_score": {
+          "value": 42.09917047873552,
+          "reference": 33.61241692214538,
+          "improvement": -8.486753556590145,
+          "weighted": -0.6258980747985231
+        },
+        "gan_ap": {
+          "value": 52.415133315178764,
+          "reference": 53.73780501904613,
+          "improvement": -1.322671703867364,
+          "weighted": -0.19509407632043618
+        },
+        "gan_accuracy": {
+          "value": 50.612500000000004,
+          "reference": 53.349999999999994,
+          "improvement": -2.73749999999999,
+          "weighted": -0.1615124999999994
+        },
+        "gan_brier_score": {
+          "value": 43.022148068961805,
+          "reference": 35.80668905970277,
+          "improvement": -7.215459009259035,
+          "weighted": -0.3192840611597123
+        },
+        "dm_ap": {
+          "value": 57.063081647435986,
+          "reference": 60.27938116631891,
+          "improvement": -3.216299518882927,
+          "weighted": -0.47440417903523174
+        },
+        "dm_accuracy": {
+          "value": 53.27499999999999,
+          "reference": 55.2625,
+          "improvement": -1.9875000000000114,
+          "weighted": -0.11726250000000067
+        },
+        "dm_brier_score": {
+          "value": 41.176192888509505,
+          "reference": 31.41814478458799,
+          "improvement": -9.758048103921514,
+          "weighted": -0.43179362859852694
+        },
+        "ap_gap_vs_univfd": {
+          "value": 0.0,
+          "reference": 2.122833264181402,
+          "improvement": -2.122833264181402,
+          "weighted": -0.3131179064667568
+        },
+        "gan_ap_gap_vs_univfd": {
+          "value": 0.0,
+          "reference": 1.322671703867421,
+          "improvement": -1.322671703867421,
+          "weighted": -0.0975470381602223
+        },
+        "dm_ap_gap_vs_univfd": {
+          "value": 0.0,
+          "reference": 3.2162995188828845,
+          "improvement": -3.2162995188828845,
+          "weighted": -0.2372020895176127
+        },
+        "accuracy_gap_vs_univfd": {
+          "value": 0.0,
+          "reference": 2.362499999999997,
+          "improvement": -2.362499999999997,
+          "weighted": -0.13938749999999983
+        },
+        "brier_score_gap_vs_univfd": {
+          "value": 0.0,
+          "reference": -8.486753556590209,
+          "improvement": -8.486753556590209,
+          "weighted": -0.3755388448791167
+        }
+      }
+    }
+  }
+}
