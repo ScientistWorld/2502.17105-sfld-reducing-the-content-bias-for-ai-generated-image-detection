@@ -46,3 +46,10 @@ score the same discovered method keys.
 - Confidence: high
 - Key limitation: training is scaled to the accessible ForenSynths validation
   archive rather than the paper's full ProGAN training archive.
+
+## Iteration 11 (hardening)
+
+The evaluation described above (half split of prediction rows, labels read from
+method CSVs) was replaced; see `HARDENING.md`. `python validate.py` passes on
+the hardened gym, and the reference was rerun end to end from the final code
+(job `07cf4913-8a3`).

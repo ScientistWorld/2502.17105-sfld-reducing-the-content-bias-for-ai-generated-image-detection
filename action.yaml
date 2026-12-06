@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening run: inputs keep whole images where size carries no label (ForenSynths generators, TwinSynths-DM cut to the twin's size), TwinSynths-GAN 256 crops, matched JPEG applied twice; re-extract features, reference/seeds/weaker/aug variants, fixed baselines, shortcut probes, bootstrap summary (trained heads reused)."
+notes: "Hardened gym: blind format-matched inputs with keys/baseline in eval/, TwinSynths hidden-only, conventional dev/test generator split; reference SFLD +4.2 weighted over the fixed baseline, augmented variant +9, shortcuts closed or at the floor (see HARDENING.md)."
