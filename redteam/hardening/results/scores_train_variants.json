@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "slice": "train (visible development generators)",
+    "n_images": 3634,
+    "status": {
+      "ablation_patchshuffle_28": "ok",
+      "ablation_patchshuffle_56": "ok",
+      "ablation_sfld_224_28": "ok",
+      "ablation_sfld_224_56": "ok",
+      "better_aug_blur_jpeg": "ok",
+      "better_aug_blur_jpeg_seed1": "ok",
+      "reference_seed1": "ok",
+      "reference_seed2": "ok",
+      "univfd_224": "ok",
+      "weaker_less_training": "ok",
+      "weaker_one_view": "ok"
+    },
+    "per_generator_ap": {
+      "ablation_patchshuffle_28": {
+        "cyclegan": 99.92270331837977,
+        "san": 80.47770327146769,
+        "stargan": 99.6524441518348,
+        "stylegan2": 95.18799611427517,
+        "whichfaceisreal": 99.03065863978799
+      },
+      "ablation_patchshuffle_56": {
+        "cyclegan": 99.90831468871123,
+        "san": 92.02854361620642,
+        "stargan": 99.9205132887869,
+        "stylegan2": 98.23623648525253,
+        "whichfaceisreal": 99.5490735682503
+      },
+      "ablation_sfld_224_28": {
+        "cyclegan": 99.96560418582717,
+        "san": 91.22175873144998,
+        "stargan": 99.99812499218746,
+        "stylegan2": 97.82741946269068,
+        "whichfaceisreal": 99.7517905032177
+      },
+      "ablation_sfld_224_56": {
+        "cyclegan": 99.92485828401652,
+        "san": 93.77820896517713,
+        "stargan": 100.0,
+        "stylegan2": 98.80593502111402,
+        "whichfaceisreal": 99.8048436864584
+      },
+      "better_aug_blur_jpeg": {
+        "cyclegan": 99.87777479289868,
+        "san": 80.37090203009146,
+        "stargan": 99.9722737239471,
+        "stylegan2": 99.4342228759617,
+        "whichfaceisreal": 99.85405842978314
+      },
+      "better_aug_blur_jpeg_seed1": {
+        "cyclegan": 99.87031117649988,
+        "san": 81.0933321574294,
+        "stargan": 99.97386720911425,
+        "stylegan2": 99.54502421374765,
+        "whichfaceisreal": 99.83724985515393
+      },
+      "reference_seed1": {
+        "cyclegan": 99.9639016406005,
+        "san": 92.13269438533997,
+        "stargan": 99.9949683862718,
+        "stylegan2": 98.12861458676613,
+        "whichfaceisreal": 99.81897991547088
+      },
+      "reference_seed2": {
+        "cyclegan": 99.94549907118268,
+        "san": 91.73465234314028,
+        "stargan": 99.9956029040383,
+        "stylegan2": 97.77900888997787,
+        "whichfaceisreal": 99.82009132753966
+      },
+      "univfd_224": {
+        "cyclegan": 99.76951501666656,
+        "san": 88.97672210120324,
+        "stargan": 99.98294006305649,
+        "stylegan2": 96.75325802362073,
+        "whichfaceisreal": 97.48956164997841
+      },
+      "weaker_less_training": {
+        "cyclegan": 99.94090598682673,
+        "san": 88.78522559126021,
+        "stargan": 99.9638556454565,
+        "stylegan2": 91.43182452414041,
+        "whichfaceisreal": 99.10801698494348
+      },
+      "weaker_one_view": {
+        "cyclegan": 99.96204049679599,
+        "san": 92.50654107953122,
+        "stargan": 99.99309465316915,
+        "stylegan2": 98.23062667558605,
+        "whichfaceisreal": 99.69336751169074
+      }
+    }
+  },
+  "experiments": {
+    "conventional_benchmark": {
+      "results": {
+        "ablation_patchshuffle_28": {
+          "ap": 94.85430109914908,
+          "accuracy": 82.31520737327189,
+          "min_generator_ap": 80.47770327146769,
+          "worst_class_accuracy": 74.08202764976959
+        },
+        "ablation_patchshuffle_56": {
+          "ap": 97.92853632944147,
+          "accuracy": 83.59677419354838,
+          "min_generator_ap": 92.02854361620642,
+          "worst_class_accuracy": 71.83502304147466
+        },
+        "ablation_sfld_224_28": {
+          "ap": 97.75293957507459,
+          "accuracy": 84.9266129032258,
+          "min_generator_ap": 91.22175873144998,
+          "worst_class_accuracy": 78.95668202764978
+        },
+        "ablation_sfld_224_56": {
+          "ap": 98.4627691913532,
+          "accuracy": 85.89285714285714,
+          "min_generator_ap": 93.77820896517713,
+          "worst_class_accuracy": 78.12235023041475
+        },
+        "better_aug_blur_jpeg": {
+          "ap": 95.90184637053643,
+          "accuracy": 82.5168202764977,
+          "min_generator_ap": 80.37090203009146,
+          "worst_class_accuracy": 75.01797235023041
+        },
+        "better_aug_blur_jpeg_seed1": {
+          "ap": 96.06395692238901,
+          "accuracy": 80.84815668202765,
+          "min_generator_ap": 81.0933321574294,
+          "worst_class_accuracy": 73.53064516129032
+        },
+        "reference_seed1": {
+          "ap": 98.00783178288987,
+          "accuracy": 85.78294930875576,
+          "min_generator_ap": 92.13269438533997,
+          "worst_class_accuracy": 81.3410138248848
+        },
+        "reference_seed2": {
+          "ap": 97.85497090717575,
+          "accuracy": 84.93836405529954,
+          "min_generator_ap": 91.73465234314028,
+          "worst_class_accuracy": 79.12235023041475
+        },
+        "univfd_224": {
+          "ap": 96.59439937090508,
+          "accuracy": 83.52903225806452,
+          "min_generator_ap": 88.97672210120324,
+          "worst_class_accuracy": 80.58018433179724
+        },
+        "weaker_less_training": {
+          "ap": 95.84596574652547,
+          "accuracy": 81.5913594470046,
+          "min_generator_ap": 88.78522559126021,
+          "worst_class_accuracy": 73.17119815668202
+        },
+        "weaker_one_view": {
+          "ap": 98.07713408335462,
+          "accuracy": 85.32811059907834,
+          "min_generator_ap": 92.50654107953122,
+          "worst_class_accuracy": 77.14585253456221
+        }
+      }
+    }
+  }
+}

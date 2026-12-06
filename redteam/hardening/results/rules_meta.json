@@ -1,0 +1,22 @@
+{
+  "signs_from_dev": {
+    "filesize": 1.0,
+    "hf_energy": -1.0,
+    "chroma_hf": 1.0,
+    "block_ratio": -1.0,
+    "recompress_delta": 1.0,
+    "size_rule": 1.0,
+    "area": 1.0,
+    "aspect": 1.0
+  },
+  "lr_weights": {
+    "filesize": 0.5417928786292634,
+    "hf_energy": -0.8212112310002386,
+    "chroma_hf": 0.43535312930157904,
+    "block_ratio": -0.8785384708441148,
+    "recompress_delta": -0.04789270427410738,
+    "size_rule": 0.0,
+    "area": -0.3671744198033155,
+    "aspect": 0.19654264458783757
+  }
+}

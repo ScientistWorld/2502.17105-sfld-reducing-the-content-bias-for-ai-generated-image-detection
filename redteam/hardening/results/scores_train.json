@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "slice": "train (visible development generators)",
+    "n_images": 3634,
+    "status": {
+      "sfld_224_56_28": "ok",
+      "univfd_224": "ok"
+    },
+    "per_generator_ap": {
+      "sfld_224_56_28": {
+        "cyclegan": 99.97084837896095,
+        "san": 92.57715268166238,
+        "stargan": 99.9956029040383,
+        "stylegan2": 98.40755463312819,
+        "whichfaceisreal": 99.81721499969667
+      },
+      "univfd_224": {
+        "cyclegan": 99.76951501666656,
+        "san": 88.97672210120324,
+        "stargan": 99.98294006305649,
+        "stylegan2": 96.75325802362073,
+        "whichfaceisreal": 97.48956164997841
+      }
+    }
+  },
+  "experiments": {
+    "conventional_benchmark": {
+      "results": {
+        "sfld_224_56_28": {
+          "ap": 98.1536747194973,
+          "accuracy": 85.56244239631336,
+          "min_generator_ap": 92.57715268166238,
+          "worst_class_accuracy": 77.39585253456221
+        },
+        "univfd_224": {
+          "ap": 96.59439937090508,
+          "accuracy": 83.52903225806452,
+          "min_generator_ap": 88.97672210120324,
+          "worst_class_accuracy": 80.58018433179724
+        }
+      }
+    }
+  }
+}
